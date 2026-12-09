@@ -966,6 +966,11 @@
                     "type": "boolean",
                     "example": false,
                     "description": "Ignora la caché y vuelve a consultar la fuente oficial. Ojo: una consulta refrescada con datos siempre cobra (el hit de caché no)."
+                  },
+                  "estadoTecnoMecanica": {
+                    "type": "boolean",
+                    "example": false,
+                    "description": "Agrega a la respuesta, fuera de `data`, el objeto `estadoTecnoMecanica`, que distingue lo que `tecnoMecanica: []` no distingue. `estado`: `NO_APLICA` (al vehículo aún no le corresponde la primera revisión; así lo marca el registro), `SIN_REGISTRO` (ya le correspondía y no tiene revisiones registradas) o `CON_REGISTRO` (tiene revisiones; la vigencia está en `data.tecnoMecanica`); `null` si no se puede determinar. `fechaPrimeraRevision` (dd/mm/aaaa) llega con `NO_APLICA` cuando se puede calcular desde la matrícula: 5 años para el particular, 6 si se matriculó antes del 19-may-2023 y 2 para motos y servicio público; si no, `null`. Ejemplo: `\"estadoTecnoMecanica\": {\"estado\": \"NO_APLICA\", \"fechaPrimeraRevision\": \"04/09/2027\"}`. No cuesta más. Sin el campo, o en `false`, la respuesta no cambia."
                   }
                 }
               },
@@ -2588,7 +2593,7 @@
                   "oldDocNumber": {
                     "type": "string",
                     "example": "1020304060",
-                    "description": "Opcional. Documento del propietario ANTERIOR, como FALLBACK: la secretaría de hacienda se consulta primero con `docNumber` (el propietario actual, que ubica el departamento en el RUNT) y, solo si la fuente contesta que ese documento no es el contribuyente del impuesto —pasa cuando el vehículo cambió de dueño después del 1 de enero y el impuesto del año se liquida al dueño anterior—, se reintenta con `oldDocNumber`. El tipo se detecta solo: un NIT (9 dígitos que empiezan por 8 o 9, o con su dígito de verificación pegado o tras guion, `900123456-7`) se consulta como NIT y sin el dígito; cualquier otro número toma el `docType` de la petición (CC si ese es NIT). Se aceptan puntos y espacios."
+                    "description": "Opcional. Documento del propietario ANTERIOR, como FALLBACK: la secretaría de hacienda se consulta primero con `docNumber` (el propietario actual, que ubica el departamento en el RUNT) y, solo si la fuente contesta que ese documento no es el contribuyente del impuesto —pasa cuando el vehículo cambió de dueño después del 1 de enero y el impuesto del año se liquida al dueño anterior—, se reintenta con `oldDocNumber`. El tipo se detecta solo: un NIT (9 dígitos que empiezan por 8 o 9, o con su dígito de verificación pegado o tras guion, `900123456-7`) se consulta como NIT y sin el dígito; cualquier otro número se consulta como cédula de ciudadanía (CC) y, si el portal lo rechaza y pide el tipo de documento (Bogotá, Antioquia, Valle del Cauca y Risaralda), también como cédula de extranjería, o con el `docType` de la petición si es otro tipo de persona (pasaporte, PPT…). El tipo del dueño anterior no depende del actual. Se aceptan puntos y espacios."
                   },
                   "departamento": {
                     "type": "string",
