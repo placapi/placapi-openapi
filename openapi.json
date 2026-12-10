@@ -43,8 +43,8 @@
       "description": "Licencias del conductor y suspensiones/cancelaciones por cédula."
     },
     {
-      "name": "Avalúo comercial (FASECOLDA)",
-      "description": "Valor comercial de referencia por placa, por VIN o por código FASECOLDA."
+      "name": "Avalúos (FASECOLDA y base gravable)",
+      "description": "Valor comercial de referencia por placa, por VIN o por código FASECOLDA, y el avalúo base gravable del Ministerio de Transporte."
     },
     {
       "name": "Impuestos y movilidad",
@@ -105,7 +105,7 @@
         "tags": [
           "Reporte completo"
         ],
-        "description": "Todo el conjunto de fuentes en UNA sola llamada: bundle vehicular completo (RUNT, SOAT, tecnomecánica, antecedentes, multas SIMIT, impuesto, avalúo FASECOLDA —con `fichaTecnica` de 38 campos y `origen`— y pico y placa) MÁS el historial de reclamaciones del vehículo ante aseguradoras —bloque `siniestros`: pérdidas totales y reparaciones indemnizadas, con la misma forma que devuelve `/api/perdida-total`— y la licencia de conducción del propietario (por la misma cédula). Con `ciudad` o `lat`/`lng` (geolocaliza la ciudad; manda sobre `ciudad`) el pico y placa se filtra a esa ciudad y agrega `picoYPlaca.ubicacion`; sin ubicación trae todas las ciudades monitoreadas. El tipo de vehículo se detecta solo desde la clase RUNT; el dígito de placa evaluado lo fija cada ciudad y viene en `digitoPlaca` (por defecto primero para moto, último para carro). El bloque `vehicle` trae además la ficha técnica del registro —capacidad de carga y peso bruto en kg, ejes, llantas, pasajeros, puertas, número de serie y de licencia de tránsito, y las señales `regrabados`, `repotenciado`, `importado`, `vehiculoEnsenanza`, `antiguoClasico` y `seguridadEstado`—, más `tarjetaOperacion` y `polizasRc` (con sus amparos) cuando el vehículo es de servicio público. Desde 0.71.0 llega también el HISTÓRICO completo, no solo lo vigente: `vehicle.tramites` (matrícula inicial, traspasos, cambios de color o de servicio, con fecha, organismo y estado), `soat.historico` y `rtm.historico` con todas las vigencias registradas, `vehicle.normalizacion` cuando el registro marca deficiencia de matrícula, el número de oficio de cada limitación en `antecedentes.embargos[].documento`, y en SIMIT el `departamento` y el `estadoCartera` de cada comparendo, a quién está asociado cada uno (`asociadaDocumento`: la persona consultada es la infractora; `asociadaPlaca`: es de la placa consultada) y el detalle de los `acuerdos` de pago. Cada campo llega `null` (o lista vacía) si el registro no lo reporta para ese vehículo: la ficha se llena por tipo, un vehículo de carga trae capacidad y ejes donde un automóvil trae pasajeros y puertas. El bloque `siniestros` cubre solo vehículos que estuvieron asegurados (`perdidaTotal: false` significa «no figura», no «nunca chocó») y es complementario: si su fuente no responde llega con `data: null` y `errorCode`, y el resto se entrega y se cobra igual. Cuesta 3 créditos: menos de la tercera parte de lo que valen sueltas las fuentes que reúne. Costo: 3 créditos por consulta con datos.",
+        "description": "Todo el conjunto de fuentes en UNA sola llamada, por placa y documento del propietario ACTIVO: bundle vehicular completo (RUNT —Registro Único Nacional de Tránsito—, SOAT, tecnomecánica, antecedentes, multas SIMIT, impuesto, avalúo FASECOLDA —con `fichaTecnica` de 38 campos y `origen`— y pico y placa) MÁS el historial de reclamaciones del vehículo ante aseguradoras —bloque `siniestros`: pérdidas totales y reparaciones indemnizadas, con la misma forma que devuelve `/api/perdida-total`— y la licencia de conducción del propietario (por la misma cédula). Con `ciudad` o `lat`/`lng` (geolocaliza la ciudad; manda sobre `ciudad`) el pico y placa se filtra a esa ciudad y agrega `picoYPlaca.ubicacion`; sin ubicación trae todas las ciudades monitoreadas. El tipo de vehículo se detecta solo desde la clase RUNT; el dígito de placa evaluado lo fija cada ciudad y viene en `digitoPlaca` (por defecto primero para moto, último para carro). El bloque `vehicle` trae además la ficha técnica del registro —capacidad de carga y peso bruto en kg, ejes, llantas, pasajeros, puertas, número de serie y de licencia de tránsito, y las señales `regrabados`, `repotenciado`, `importado`, `vehiculoEnsenanza`, `antiguoClasico` y `seguridadEstado`—, más `tarjetaOperacion` y `polizasRc` (con sus amparos) cuando el vehículo es de servicio público. Desde 0.71.0 llega también el HISTÓRICO completo, no solo lo vigente: `vehicle.tramites` (matrícula inicial, traspasos, cambios de color o de servicio, con fecha, organismo y estado), `soat.historico` y `rtm.historico` con todas las vigencias registradas, `vehicle.normalizacion` cuando el registro marca deficiencia de matrícula, el número de oficio de cada limitación en `antecedentes.embargos[].documento`, y en SIMIT el `departamento` y el `estadoCartera` de cada comparendo, a quién está asociado cada uno (`asociadaDocumento`: la persona consultada es la infractora; `asociadaPlaca`: es de la placa consultada) y el detalle de los `acuerdos` de pago. Cada campo llega `null` (o lista vacía) si el registro no lo reporta para ese vehículo: la ficha se llena por tipo, un vehículo de carga trae capacidad y ejes donde un automóvil trae pasajeros y puertas. El bloque `siniestros` cubre solo vehículos que estuvieron asegurados (`perdidaTotal: false` significa «no figura», no «nunca chocó») y es complementario: si su fuente no responde llega con `data: null` y `errorCode`, y el resto se entrega y se cobra igual. Cuesta 3 créditos: menos de la tercera parte de lo que valen sueltas las fuentes que reúne. A diferencia de los endpoints de una sola fuente, un acierto de caché aquí sí cobra (cada fuente tiene su propia caché), salvo que la misma cuenta repita la misma placa y documento dentro de 24 h. Sin ficha del vehículo no se entrega el resto: un documento ajeno responde 404 `propietario_no_coincide` (las 10 primeras respuestas sin resultado del mes no cobran) y un RUNT caído, 502 sin cobro. Costo: 3 créditos por consulta con datos.",
         "x-credits": 3,
         "security": [
           {
@@ -387,6 +387,15 @@
                         "max": 109100000
                       },
                       "clase": "CAMIONETA PASAJ.",
+                      "versionesConsideradas": 1,
+                      "codigosAlternos": [],
+                      "valoresPorAnio": [
+                        {
+                          "modelo": 2023,
+                          "valor": 109100000,
+                          "estado": "USADO"
+                        }
+                      ],
                       "codigoHomologado": "05606096",
                       "codigoFoto": [
                         {
@@ -572,7 +581,7 @@
         "tags": [
           "Vehículo (RUNT)"
         ],
-        "description": "Ficha completa del RUNT por placa: informacionGeneral (≈40 campos del vehículo), datosTecnicos, histórico completo de SOAT y de tecnomecánica (todas las vigencias, no solo la última), pólizas de responsabilidad civil, tarjeta de operación, blindaje, solicitudes, garantías mobiliarias, limitaciones a la propiedad y normalización. Desde 0.80.0 trae también las secciones que hasta ahora solo se veían en el portal del registro: desintegracion y certificadoDesintegracion (chatarrización: un certificado emitido significa que el vehículo no puede volver a circular), polizaCaucion, registroInicial y registroInicialInvc (autorización de registro inicial de vehículo nuevo de carga, y su variante del incentivo por reposición del 15%), certificadoDijin, informacionGps, informacionRepotenciado y permisosPcr. Son campos de cola larga: llegan en null salvo que el vehículo los tenga, y garantiasFavorDe pasa a traer el mismo contenido que garantiasMobiliarias porque es el rótulo con el que el registro los publica. Es la respuesta más extensa de la API: si solo necesitas marca/línea/modelo usa Vehículo básico. Fechas del registro: `informacionGeneral.fechaMatricula` (DD/MM/YYYY) y `fechaRegistro` (el mismo dato con la hora exacta, ISO 8601 con offset -05:00) describen cuándo quedó matriculado el vehículo, y `diasMatriculado` es el conteo de días transcurridos. Es la única fecha que existe del vehículo: no hay una fecha anterior a la matrícula (importación, improntas o reconocimiento previo), y los campos `fechaExpedLTImportacion`, `fechaVenciLTImportacion` y `subpartida` se emiten siempre pero llegan vacíos. Costo: 1 crédito por consulta con datos.",
+        "description": "Ficha completa del RUNT (Registro Único Nacional de Tránsito) por placa y documento del propietario ACTIVO: informacionGeneral (≈40 campos del vehículo), datosTecnicos, histórico completo de SOAT y de tecnomecánica (todas las vigencias, no solo la última), pólizas de responsabilidad civil, tarjeta de operación, blindaje, solicitudes, garantías mobiliarias, limitaciones a la propiedad y normalización. Desde 0.80.0 trae también las secciones que hasta ahora solo se veían en el portal del registro: desintegracion y certificadoDesintegracion (chatarrización: un certificado emitido significa que el vehículo no puede volver a circular), polizaCaucion, registroInicial y registroInicialInvc (autorización de registro inicial de vehículo nuevo de carga, y su variante del incentivo por reposición del 15%), certificadoDijin, informacionGps, informacionRepotenciado y permisosPcr. Son campos de cola larga: llegan en null salvo que el vehículo los tenga, y garantiasFavorDe pasa a traer el mismo contenido que garantiasMobiliarias porque es el rótulo con el que el registro los publica. Es la respuesta más extensa de la API: si solo necesitas marca/línea/modelo usa Vehículo básico. Fechas del registro: `informacionGeneral.fechaMatricula` (DD/MM/YYYY) y `fechaRegistro` (el mismo dato con la hora exacta, ISO 8601 con offset -05:00) describen cuándo quedó matriculado el vehículo, y `diasMatriculado` es el conteo de días transcurridos. Es la única fecha que existe del vehículo: no hay una fecha anterior a la matrícula (importación, improntas o reconocimiento previo), y los campos `fechaExpedLTImportacion`, `fechaVenciLTImportacion` y `subpartida` se emiten siempre pero llegan vacíos. Dos campos opcionales no cambian la respuesta de quien no los pide: `estadoTecnoMecanica` agrega fuera de `data` si el vehículo aún no debe la primera revisión técnico-mecánica (`NO_APLICA`), la debe y no la tiene (`SIN_REGISTRO`) o tiene revisiones (`CON_REGISTRO`), sin costo extra; `indeterminadoPorPlaca` resuelve por placa los traspasos viejos a persona indeterminada, a la tarifa de `/api/consulta-placa`. Un documento que no es del propietario activo responde 404 `propietario_no_coincide`; sin documento, la misma ficha sale con la placa sola en `/api/consulta-placa` o por VIN en `/api/consulta-por-vin`. Cuesta 1 crédito por consulta con datos; la ficha se guarda en caché hasta 24 h (menos si el SOAT o la tecnomecánica vencen antes) y un acierto de caché no cobra. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -817,7 +826,7 @@
         "tags": [
           "Vehículo (RUNT)"
         ],
-        "description": "Lee lo que trae escrito un VIN de 17 caracteres de **cualquier país**: fabricante y marca (por el WMI), país y región de fabricación, año modelo (posición 10), dígito de control (posición 9), código de planta y número de serie. Cubre las marcas que circulan en América Latina y que las bases de Estados Unidos no conocen —MG, Great Wall, Changan, Chery, Foton, Suzuki India— y los VIN de Brasil, Argentina, México, Tailandia e India. El año se repite cada 30 años: donde el VIN no permite desempatar llega también `anioModeloAlternativo`. Cuando existe, `detalle` trae modelo, versión, carrocería, cilindrada, combustible, tracción, transmisión y puertas, **solo si cuadran con la marca y el año del propio VIN**; un detalle que no cuadra se descarta y `cobertura.detalle` lo dice (`ok`, `no_disponible`, `descartado`, `error`). El dígito de control es `obligatorio` en EE. UU., Canadá y China e `informativo` en el resto, donde muchos fabricantes no lo usan: ahí un `valido: false` no indica un VIN adulterado. `status` es `warn` solo cuando el dígito es obligatorio y no cuadra. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
+        "description": "Lee lo que trae escrito un VIN de 17 caracteres de **cualquier país**: fabricante y marca (por el WMI), país y región de fabricación, año modelo (posición 10), dígito de control (posición 9), código de planta y número de serie. Cubre las marcas que circulan en América Latina y que las bases de Estados Unidos no conocen —MG, Great Wall, Changan, Chery, Foton, Suzuki India— y los VIN de Brasil, Argentina, México, Tailandia e India. El año se repite cada 30 años: donde el VIN no permite desempatar llega también `anioModeloAlternativo`. Cuando existe, `detalle` trae modelo, versión, carrocería, cilindrada, combustible, tracción, transmisión y puertas, **solo si cuadran con la marca y el año del propio VIN**; un detalle que no cuadra se descarta y `cobertura.detalle` lo dice (`ok`, `no_disponible`, `descartado`, `error`). El dígito de control es `obligatorio` en EE. UU., Canadá y China e `informativo` en el resto, donde muchos fabricantes no lo usan: ahí un `valido: false` no indica un VIN adulterado. `status` es `warn` solo cuando el dígito es obligatorio y no cuadra. Cuesta 1 crédito. No consulta el RUNT ni ningún registro de matrícula: la ficha del RUNT de un vehículo matriculado en Colombia —con su placa, SOAT, tecnomecánica, prendas y limitaciones— sale por VIN en `/api/consulta-por-vin`, y el avalúo FASECOLDA por VIN en `/api/avaluo-por-vin`. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -940,7 +949,7 @@
         "tags": [
           "Vehículo (RUNT)"
         ],
-        "description": "La MISMA ficha del RUNT que `/api/consulta` —informacionGeneral, datosTecnicos, histórico completo de SOAT y tecnomecánica, pólizas, solicitudes, garantías, limitaciones y normalización— pero entrando por VIN en vez de placa, y **sin documento del propietario**. Úsalo cuando tengas el VIN (o el número de chasis) pero no la cédula del dueño: la consulta por placa exige que el documento sea el del propietario ACTIVO y falla si no coincide. La respuesta trae la placa en `data.plate`, así que también sirve de puente VIN → placa. Único campo que cambia frente a `/api/consulta`: `data.documentNumber` viene vacío, porque no se pidió. Fechas del registro: `informacionGeneral.fechaMatricula` (DD/MM/YYYY) y `fechaRegistro` (el mismo dato con la hora exacta, ISO 8601 con offset -05:00) describen cuándo quedó matriculado el vehículo, y `diasMatriculado` es el conteo de días transcurridos. Es la única fecha que existe del vehículo: no hay una fecha anterior a la matrícula (importación, improntas o reconocimiento previo), y los campos `fechaExpedLTImportacion`, `fechaVenciLTImportacion` y `subpartida` se emiten siempre pero llegan vacíos. Costo: 1 crédito por consulta con datos.",
+        "description": "La MISMA ficha del RUNT que `/api/consulta` —informacionGeneral, datosTecnicos, histórico completo de SOAT y tecnomecánica, pólizas, solicitudes, garantías, limitaciones y normalización— pero entrando por VIN en vez de placa, y **sin documento del propietario**. Úsalo cuando tengas el VIN (o el número de chasis) pero no la cédula del dueño: la consulta por placa exige que el documento sea el del propietario ACTIVO y falla si no coincide. La respuesta trae la placa en `data.plate`, así que también sirve de puente VIN → placa. Único campo que cambia frente a `/api/consulta`: `data.documentNumber` viene vacío, porque no se pidió. Fechas del registro: `informacionGeneral.fechaMatricula` (DD/MM/YYYY) y `fechaRegistro` (el mismo dato con la hora exacta, ISO 8601 con offset -05:00) describen cuándo quedó matriculado el vehículo, y `diasMatriculado` es el conteo de días transcurridos. Es la única fecha que existe del vehículo: no hay una fecha anterior a la matrícula (importación, improntas o reconocimiento previo), y los campos `fechaExpedLTImportacion`, `fechaVenciLTImportacion` y `subpartida` se emiten siempre pero llegan vacíos. Con `estadoTecnoMecanica: true` agrega fuera de `data` si el vehículo aún no debe la primera revisión técnico-mecánica (`NO_APLICA`), la debe y no la tiene (`SIN_REGISTRO`) o tiene revisiones (`CON_REGISTRO`), sin costo extra. Solo encuentra vehículos matriculados en Colombia: un VIN que el RUNT no reconoce responde 404 (las 10 primeras respuestas sin resultado del mes no cobran). Para leer fabricante, país y año de un VIN de cualquier país sin consultar el registro está `/api/decodificar-vin`. Cuesta 1 crédito por consulta con datos; la ficha se guarda en caché hasta 24 h por VIN y un acierto de caché no cobra. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -1151,7 +1160,7 @@
         "tags": [
           "Vehículo (RUNT)"
         ],
-        "description": "Semáforo SÍ/NO de si un vehículo está apto para traspaso, derivado del RUNT: sin gravámenes, prendas, limitaciones a la propiedad ni garantías, y con el registro activo. Devuelve el flag y la lista de bloqueos concretos en texto listo para mostrar. `status` es ok si está apto, danger si el bloqueo es un gravamen/prenda/limitación y warn si solo el estado no es ACTIVO. Costo: 1 crédito por consulta con datos.",
+        "description": "Semáforo SÍ/NO de si un vehículo está apto para traspaso, derivado de la ficha del RUNT (Registro Único Nacional de Tránsito) por placa y documento del propietario ACTIVO: sin gravámenes, prendas, limitaciones a la propiedad (embargos) ni garantías mobiliarias, y con el registro activo. Devuelve el flag y la lista de bloqueos concretos en texto listo para mostrar. `status` es ok si está apto, danger si el bloqueo es un gravamen/prenda/limitación y warn si solo el estado no es ACTIVO. Cuesta 1 crédito por consulta con datos, también cuando el vehículo NO está apto; comparte la caché de 24 h de `/api/consulta`. No mira multas, impuesto, SOAT ni tecnomecánica, y no dice quién es el acreedor de una prenda: eso está en `/api/garantias-rgm`. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -1268,7 +1277,7 @@
         "tags": [
           "Vehículo (RUNT)"
         ],
-        "description": "Proyección liviana de la ficha del RUNT por placa: exactamente 12 campos — placa, marca, línea, modelo, cilindraje, color, clase, servicio, combustible, estado, fecha de matrícula y organismo de tránsito. Todos texto (`fechaMatricula` puede venir null). Respuesta mínima para apps que solo necesitan lo esencial; `status` siempre es info porque describe el vehículo sin calificarlo. Costo: 1 crédito por consulta con datos.",
+        "description": "Proyección liviana de la ficha del RUNT (Registro Único Nacional de Tránsito) por placa y documento del propietario ACTIVO: exactamente 12 campos — placa, marca, línea, modelo, cilindraje, color, clase, servicio, combustible, estado, fecha de matrícula y organismo de tránsito. Todos texto (`fechaMatricula` puede venir null). Respuesta mínima para apps que solo necesitan lo esencial; `status` siempre es info porque describe el vehículo sin calificarlo. Cuesta 1 crédito por consulta con datos, lo mismo que `/api/consulta`, y comparte con ella y con `/api/apto-traspaso` la caché de 24 h: pedir dos de los tres para la misma placa y documento dentro de ese plazo cobra una sola vez. Sin SOAT, tecnomecánica ni limitaciones: para eso está `/api/consulta`. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -1386,7 +1395,7 @@
         "tags": [
           "Consulta solo con la placa"
         ],
-        "description": "Consulta vehicular por placa SOLA, sin el documento del propietario, con la MISMA respuesta que `/api/consulta`: el mismo JSON (`data`, `mode`, `fetchedAt`) y la misma ficha del registro —`informacionGeneral` con sus ≈48 campos (marca, línea, modelo, clase, carrocería, color, cilindraje, combustible, servicio, motor, chasis, VIN, licencia de tránsito, estado, organismo, fecha de matrícula, ejes, pasajeros, peso, puertas…), `datosTecnicos`, el histórico de SOAT y de tecnomecánica, pólizas de responsabilidad civil, tarjeta de operación, blindaje, solicitudes, garantías mobiliarias, limitaciones a la propiedad, normalización y los acordeones de cola larga (desintegración, póliza de caución, registro inicial, DIJIN, GPS, repotenciado, permisos PCR)—. Quien ya integró `/api/consulta` usa el mismo parser. Única diferencia: `data.documentNumber` llega en null, porque no se envía documento. La ficha se pide por VIN cuando el vehículo lo tiene y, sin VIN (modelos anteriores a 2011), por sus revisiones técnico-mecánicas. Cuando no hay con qué pedirla (sin VIN ni revisiones registradas, menos del 0,1% de las placas), la respuesta trae lo que tiene el registro —la identificación del vehículo y sus SOAT y revisiones más recientes— y llega en null todo lo que no se pudo leer (`datosTecnicos`, limitaciones, garantías y las demás secciones): null significa «no consultado», nunca «no tiene». Una placa sin registro: 404 `vehiculo_no_registrado`; el registro sin responder: 502 `source_error`, sin cobro y reintentable. En `sandbox.placapi.com` responde a cualquier API key sin cobrar, solo con las placas de prueba (otra placa: 400 `placa_fuera_de_sandbox` con la lista). Cuesta 10 créditos por consulta con datos; una placa sin registro cuesta 1, y solo pasados los sin-resultado gratis del mes. Costo: 10 créditos por consulta con datos.",
+        "description": "Consulta vehicular del RUNT (Registro Único Nacional de Tránsito) por placa SOLA, sin el documento del propietario, con la MISMA respuesta que `/api/consulta`: el mismo JSON (`data`, `mode`, `fetchedAt`) y la misma ficha del registro —`informacionGeneral` con sus ≈48 campos (marca, línea, modelo, clase, carrocería, color, cilindraje, combustible, servicio, motor, chasis, VIN, licencia de tránsito, estado, organismo, fecha de matrícula, ejes, pasajeros, peso, puertas…), `datosTecnicos`, el histórico de SOAT y de tecnomecánica, pólizas de responsabilidad civil, tarjeta de operación, blindaje, solicitudes, garantías mobiliarias, limitaciones a la propiedad, normalización y los acordeones de cola larga (desintegración, póliza de caución, registro inicial, DIJIN, GPS, repotenciado, permisos PCR)—. Quien ya integró `/api/consulta` usa el mismo parser. Única diferencia: `data.documentNumber` llega en null, porque no se envía documento. Recibe solo la placa y devuelve la ficha completa en casi todos los vehículos. En menos del 0,1% de las placas, casi siempre vehículos viejos sin VIN ni revisiones técnico-mecánicas registradas, la respuesta trae lo que tiene el registro —la identificación del vehículo y sus SOAT y revisiones más recientes— y llega en null todo lo que no se pudo leer (`datosTecnicos`, limitaciones, garantías y las demás secciones): null significa «no consultado», nunca «no tiene». Una placa sin registro: 404 `vehiculo_no_registrado`; el registro sin responder: 502 `source_error`, sin cobro y reintentable. En `sandbox.placapi.com` responde a cualquier API key sin cobrar, solo con las placas de prueba (otra placa: 400 `placa_fuera_de_sandbox` con la lista). Cuesta 10 créditos por consulta con datos; una placa sin registro cuesta 1, y solo pasados los sin-resultado gratis del mes. Costo: 10 créditos por consulta con datos.",
         "x-credits": 10,
         "security": [
           {
@@ -1592,7 +1601,7 @@
         "tags": [
           "Multas y comparendos (SIMIT)"
         ],
-        "description": "Comparendos y deuda del SIMIT consolidados por placa + documento: une las multas del vehículo con las del documento enviado (también las de otras placas de esa persona, que le bloquean trámites como el traspaso), sin repetir ninguna. **También funciona con la placa sola**: sin `docNumber` devuelve la deuda del vehículo —todas las multas asociadas a la placa, sean de su dueño actual, de un dueño anterior o de otro conductor— al mismo precio; no trae las multas de una persona en otras placas, `asociadaDocumento` llega en null y `suspendida`, `cancelada` y `cursos` (que son de la licencia de una persona) llegan en null. Devuelve el total adeudado en pesos, número de multas, el detalle de cada una (fecha, organismo, infracción, código, estado pendiente/acuerdo/pagada, valor, `placa` a la que está asociada y `tipo`: `comparendo` vigente o `resolucion` si ya escaló) y cuántos acuerdos de pago hay. Cada multa dice a quién está asociada: `asociadaDocumento` es `true` si la persona del documento es la infractora y `false` si la multa sale solo por la placa (otro conductor, un dueño anterior); `asociadaPlaca` es `true` si es de la placa consultada y `false` si es de esa persona en otro vehículo. Para quedarse con la deuda de la persona, filtrar por `asociadaDocumento`; con la del vehículo, por `asociadaPlaca`. El total consolida las dos clases a propósito e incluye lo pendiente de los acuerdos de pago; para la lista de solo comparendos vigentes está /api/comparendos. `status`: ok sin deuda, warn con deuda (multas o acuerdos pendientes) y danger si la deuda pasa de $1.000.000. Costo: 1 crédito por consulta con datos.",
+        "description": "Multas y comparendos del SIMIT (Sistema Integrado de Información sobre Multas y Sanciones por Infracciones de Tránsito) por placa, **con la placa sola o con el documento del propietario**, al mismo precio. Con `docType` + `docNumber` une las multas del vehículo con las de esa persona (también las de sus otras placas, que le bloquean trámites como el traspaso), sin repetir ninguna. Sin `docNumber` devuelve la deuda del vehículo —todas las multas asociadas a la placa, sean de su dueño actual, de un dueño anterior o de otro conductor—; no trae las multas de una persona en otras placas, `asociadaDocumento` llega en null y `suspendida`, `cancelada` y `cursos` (que son de la licencia de una persona) llegan en null. Devuelve el total adeudado en pesos, número de multas, el detalle de cada una (fecha, organismo, infracción, código, estado pendiente/acuerdo/pagada, valor, `placa` a la que está asociada y `tipo`: `comparendo` vigente o `resolucion` si ya escaló) y cuántos acuerdos de pago hay. Cada multa dice a quién está asociada: `asociadaDocumento` es `true` si la persona del documento es la infractora y `false` si la multa sale solo por la placa (otro conductor, un dueño anterior); `asociadaPlaca` es `true` si es de la placa consultada y `false` si es de esa persona en otro vehículo. Para quedarse con la deuda de la persona, filtrar por `asociadaDocumento`; con la del vehículo, por `asociadaPlaca`. El total consolida las dos clases a propósito e incluye lo pendiente de los acuerdos de pago; para la lista de solo comparendos vigentes está /api/comparendos. `status`: ok sin deuda, warn con deuda (multas o acuerdos pendientes) y danger si la deuda pasa de $1.000.000. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -1727,7 +1736,7 @@
         "tags": [
           "Multas y comparendos (SIMIT)"
         ],
-        "description": "Comparendos de una persona por cédula (fuente SIMIT): lista tipada con fecha, organismo, infracción, código, estado, valor y departamento de cada comparendo, más el total adeudado. A diferencia de Multas SIMIT (que consolida por placa), este devuelve los comparendos de la persona. `status`: ok sin comparendos, warn con comparendos y danger si la deuda pasa de $1.000.000. Costo: 1 crédito por consulta con datos.",
+        "description": "Comparendos de una persona por cédula u otro documento (fuente SIMIT, Sistema Integrado de Información sobre Multas y Sanciones por Infracciones de Tránsito): lista tipada con fecha, organismo, infracción, código, estado, valor, departamento y `tipo` de cada comparendo, más `totalComparendos` y `totalDeuda`. A diferencia de Multas SIMIT (`/api/multas`, por placa), este responde por la persona: un conductor multado en un vehículo ajeno aparece aquí. Una persona sin comparendos también es una consulta con datos y se cobra. Para toda su deuda —comparendos, multas en firme y acuerdos de pago en una respuesta— está `/api/estado-cuenta-transito`. `status`: ok sin comparendos, warn con comparendos y danger si la deuda pasa de $1.000.000. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -1962,7 +1971,7 @@
         "tags": [
           "Multas y comparendos (SIMIT)"
         ],
-        "description": "Acuerdos de pago de comparendos de una persona por cédula (fuente SIMIT): resolución, fecha, estado, valor del acuerdo, saldo pendiente, secretaría y departamento de cada uno, más el total pendiente. El SIMIT no publica el departamento del acuerdo, así que `departamento` viene `\"\"`. `status`: ok sin acuerdos, warn con al menos uno. Costo: 1 crédito por consulta con datos.",
+        "description": "Acuerdos de pago de comparendos de una persona por cédula (fuente SIMIT): resolución, fecha, estado, valor del acuerdo, saldo pendiente, secretaría y departamento de cada uno, más el total pendiente. Dice si alguien está pagando a plazos una multa, que en la lista de comparendos sigue figurando como deuda. El SIMIT no publica el departamento del acuerdo, así que `departamento` viene `\"\"`. `status`: ok sin acuerdos, warn con al menos uno. Este bloque también viene, con comparendos y resoluciones, en `/api/estado-cuenta-transito` (2 créditos los tres). Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -2075,7 +2084,7 @@
         "tags": [
           "Multas y comparendos (SIMIT)"
         ],
-        "description": "Resoluciones sancionatorias asociadas a una persona por cédula (fuente SIMIT): las multas que ya tienen número de resolución, con fecha, organismo, infracción, código, estado, valor y departamento, más el total adeudado. `status`: ok sin resoluciones, warn con al menos una y danger si el total pasa de $1.000.000. Costo: 1 crédito por consulta con datos.",
+        "description": "Resoluciones sancionatorias asociadas a una persona por cédula (fuente SIMIT): las multas en firme, que ya tienen número de resolución tras el proceso contravencional, con fecha, organismo, infracción, código, estado, valor y departamento, más el total adeudado. `status`: ok sin resoluciones, warn con al menos una y danger si el total pasa de $1.000.000. Este bloque también viene, con comparendos y acuerdos de pago, en `/api/estado-cuenta-transito` (2 créditos los tres). Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -2336,7 +2345,7 @@
         "tags": [
           "Licencias de conducción"
         ],
-        "description": "Estado de suspensión o cancelación de la licencia de conducción de una persona por cédula (fuente SIMIT): banderas `suspendida`/`cancelada` y, cuando aplica, la vigencia de la medida (fecha desde, fecha hasta y organismo de tránsito); sin medida los tres campos vienen null. `status` es danger si está suspendida o cancelada, ok si no. Crítico para agencias de licencias. Costo: 1 crédito por consulta con datos.",
+        "description": "Si la licencia de conducción de una persona está suspendida o cancelada, por cédula u otro documento (fuente SIMIT): banderas `suspendida`/`cancelada` y, cuando aplica, la vigencia de la medida (`fechaDesde`, `fechaHasta` en AAAA-MM-DD y `organismo` de tránsito); sin medida los tres campos vienen null. `status` es danger si está suspendida o cancelada, ok si no; un conductor sin medida también es una consulta con datos y se cobra. Complementa a `/api/licencia` (RUNT: categorías, estado y vencimiento): una licencia puede figurar vigente en el RUNT y estar suspendida por una medida del organismo de tránsito. Lo usan flotas, empresas de transporte, plataformas de movilidad y agencias de licencias. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -2441,7 +2450,7 @@
         "tags": [
           "Multas y comparendos (SIMIT)"
         ],
-        "description": "Certificado de paz y salvo de tránsito de una persona por cédula (fuente SIMIT): indica si está a paz y salvo (sin comparendos ni deuda pendiente), el total adeudado y la cantidad de comparendos. `status` es ok a paz y salvo, warn si no. Paso previo típico de un trámite. No sustituye el certificado oficial del organismo de tránsito. Costo: 1 crédito por consulta con datos.",
+        "description": "Paz y salvo de tránsito de una persona por cédula (fuente SIMIT): indica en `pazSalvo` si está a paz y salvo (sin comparendos ni deuda pendiente), el total adeudado y la cantidad de comparendos. `status` es ok a paz y salvo, warn si no. Es la decisión en un solo campo, para flujos de trámite que solo necesitan seguir o parar; el desglose de la deuda está en `/api/estado-cuenta-transito`. No sustituye el certificado oficial del organismo de tránsito. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -2815,9 +2824,9 @@
         "operationId": "avaluo",
         "summary": "Avalúo FASECOLDA",
         "tags": [
-          "Avalúo comercial (FASECOLDA)"
+          "Avalúos (FASECOLDA y base gravable)"
         ],
-        "description": "Valor comercial FASECOLDA por placa: código FASECOLDA, marca, línea, modelo (año), valor comercial en pesos, clase y la **ficha técnica completa** en `fichaTecnica` (38 campos: motor, dimensiones, capacidades, seguridad, equipamiento y clasificación — los mismos de `/api/avaluo-por-codigo`). El VIN y el modelo se resuelven primero desde el RUNT, así que la placa basta. `origen` dice cómo se identificó el vehículo: `vin` o `catalogo` (marca + año + línea + cilindraje, cuando FASECOLDA no decodifica el chasis — le pasa a los modelos nuevos). El VIN identifica el modelo, no siempre el acabado: en 3 de cada 4 avalúos por VIN corresponde a varias versiones. Por cualquiera de los dos caminos, `aproximado` avisa si quedó más de una versión posible, `versionesConsideradas` dice cuántas y `rangoMercado` las cubre; `valorComercial` es, por VIN, la primera que lista la guía, y los códigos posibles van en `codigosAlternos` (con la versión exacta, `/api/avaluo-por-codigo` da su valor). Con una sola versión el rango colapsa en el valor; la curva año por año de la versión valorada viaja aparte en `valoresPorAnio`. Valor de referencia del gremio asegurador, no un avalúo pericial: si una aseguradora cotiza otra cifra, lo primero a descartar es que haya tomado otra versión del mismo modelo. `codigoFoto` trae los identificadores de la imagen que la guía archiva para esa versión —lista vacía si no tiene ninguna—: el nombre del archivo no siempre corresponde al código, así que no se puede deducir. Costo: 1 crédito por consulta con datos.",
+        "description": "Valor comercial de la guía de valores FASECOLDA (Federación de Aseguradores Colombianos) por placa: código FASECOLDA, marca, línea, modelo (año), valor comercial en pesos, clase y la **ficha técnica completa** en `fichaTecnica` (38 campos: motor, dimensiones, capacidades, seguridad, equipamiento y clasificación — los mismos de `/api/avaluo-por-codigo`). Pide la placa y el documento del propietario, porque el VIN y el modelo se resuelven primero en el RUNT: no hace falta conocer el VIN ni el código. Sin el documento, `/api/consulta-placa` devuelve la ficha con el VIN y `/api/avaluo-por-vin` lo valora. `origen` dice cómo se identificó el vehículo: `vin` o `catalogo` (marca + año + línea + cilindraje, cuando FASECOLDA no decodifica el chasis — le pasa a los modelos nuevos). El VIN identifica el modelo, no siempre el acabado: en 3 de cada 4 avalúos por VIN corresponde a varias versiones. Por cualquiera de los dos caminos, `aproximado` avisa si quedó más de una versión posible, `versionesConsideradas` dice cuántas y `rangoMercado` las cubre; `valorComercial` es, por VIN, la primera que lista la guía, y los códigos posibles van en `codigosAlternos` (con la versión exacta, `/api/avaluo-por-codigo` da su valor). Con una sola versión el rango colapsa en el valor; la curva año por año de la versión valorada viaja aparte en `valoresPorAnio`. Valor de referencia del gremio asegurador, no un avalúo pericial: si una aseguradora cotiza otra cifra, lo primero a descartar es que haya tomado otra versión del mismo modelo. `codigoFoto` trae los identificadores de la imagen que la guía archiva para esa versión —lista vacía si no tiene ninguna—: el nombre del archivo no siempre corresponde al código, así que no se puede deducir. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -2895,6 +2904,15 @@
                       "max": 109100000
                     },
                     "clase": "CAMIONETA PASAJ.",
+                    "versionesConsideradas": 1,
+                    "codigosAlternos": [],
+                    "valoresPorAnio": [
+                      {
+                        "modelo": 2023,
+                        "valor": 109100000,
+                        "estado": "USADO"
+                      }
+                    ],
                     "codigoHomologado": "05606096",
                     "codigoFoto": [
                       {
@@ -2980,9 +2998,9 @@
         "operationId": "avaluo-por-codigo",
         "summary": "Avalúo FASECOLDA por código",
         "tags": [
-          "Avalúo comercial (FASECOLDA)"
+          "Avalúos (FASECOLDA y base gravable)"
         ],
-        "description": "Valor comercial FASECOLDA directo por código, sin resolver placa→código. Para aseguradoras y peritos que ya tienen el código FASECOLDA. Acepta `codeFasecolda` y opcionalmente `modelo` (año) para desambiguar el valor.\n\nDevuelve además la **ficha técnica completa** del vehículo en `fichaTecnica` (38 campos, sin costo adicional): motor (cilindraje, potencia, combustible), transmisión y tracción, dimensiones y capacidades (peso, largo, ejes, puertas, pasajeros, carga), seguridad (airbags, ABS, frenos, dirección, faros) y equipamiento (aire acondicionado, sunroof, cámara de reversa, sensores, exploradoras, tapicería en cuero, vidrios/espejos/sillas eléctricas), más la clasificación del gremio (clase, categoría, tipología, servicio, nacionalidad, importado, segmento).\n\n⚠️ En `fichaTecnica`, `null` significa **la guía no publica ese dato para este vehículo**, y es distinto de `false` (que sí es una afirmación: no lo tiene). Los campos planos históricos —`categoria`, `tipologia`, `combustible`, `transmision`, `cilindraje`— siguen viajando igual que siempre para no romper integraciones; en código nuevo, usar `fichaTecnica`.\n\n`codigoFoto` lista los identificadores de las imágenes que la guía tiene de esa versión (`id` y `nombre` de archivo), vacío cuando no hay ninguna. Se publica porque el nombre **no se deduce del código**: sobre 2.860 versiones medidas coincide con `codigo` en el 90,6% y con `codigoHomologado` en el 1,2%, pero en el 7,1% no es ninguno de los dos. Una versión puede traer dos entradas (la misma imagen en dos formatos, o dos imágenes distintas) y llegan en el orden de la guía, que no señala cuál es la principal. Costo: 1 crédito por consulta con datos.",
+        "description": "Valor comercial FASECOLDA directo por código, sin resolver placa→código. Para aseguradoras y peritos que ya tienen el código FASECOLDA. Acepta `codeFasecolda` y opcionalmente `modelo` (año) para desambiguar el valor. Un código es una sola versión, así que `rangoMercado` llega igual a `valorComercial`; la curva entre años de esa versión viaja en `valoresPorAnio`.\n\nDevuelve además la **ficha técnica completa** del vehículo en `fichaTecnica` (38 campos, sin costo adicional): motor (cilindraje, potencia, combustible), transmisión y tracción, dimensiones y capacidades (peso, largo, ejes, puertas, pasajeros, carga), seguridad (airbags, ABS, frenos, dirección, faros) y equipamiento (aire acondicionado, sunroof, cámara de reversa, sensores, exploradoras, tapicería en cuero, vidrios/espejos/sillas eléctricas), más la clasificación del gremio (clase, categoría, tipología, servicio, nacionalidad, importado, segmento).\n\n⚠️ En `fichaTecnica`, `null` significa **la guía no publica ese dato para este vehículo**, y es distinto de `false` (que sí es una afirmación: no lo tiene). Los campos planos históricos —`categoria`, `tipologia`, `combustible`, `transmision`, `cilindraje`— siguen viajando igual que siempre para no romper integraciones; en código nuevo, usar `fichaTecnica`.\n\n`codigoFoto` lista los identificadores de las imágenes que la guía tiene de esa versión (`id` y `nombre` de archivo), vacío cuando no hay ninguna. Se publica porque el nombre **no se deduce del código**: sobre 2.860 versiones medidas coincide con `codigo` en el 90,6% y con `codigoHomologado` en el 1,2%, pero en el 7,1% no es ninguno de los dos. Una versión puede traer dos entradas (la misma imagen en dos formatos, o dos imágenes distintas) y llegan en el orden de la guía, que no señala cuál es la principal. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -3041,6 +3059,15 @@
                       "max": 109100000
                     },
                     "clase": "CAMIONETA PASAJ.",
+                    "versionesConsideradas": 1,
+                    "codigosAlternos": [],
+                    "valoresPorAnio": [
+                      {
+                        "modelo": 2023,
+                        "valor": 109100000,
+                        "estado": "USADO"
+                      }
+                    ],
                     "codigoHomologado": "05606096",
                     "codigoFoto": [
                       {
@@ -3124,7 +3151,7 @@
         "operationId": "avaluo-por-vin",
         "summary": "Avalúo FASECOLDA por VIN",
         "tags": [
-          "Avalúo comercial (FASECOLDA)"
+          "Avalúos (FASECOLDA y base gravable)"
         ],
         "description": "Valor comercial FASECOLDA y **ficha técnica completa** por VIN (número de chasis), sin placa ni documento del propietario. Misma respuesta que `/api/avaluo` —código FASECOLDA, marca, línea, modelo (año), valor comercial en pesos, clase, `fichaTecnica` con sus 38 campos, `valoresPorAnio` y `codigoFoto`— pero entrando directo: FASECOLDA siempre se consultó por VIN, y en la versión por placa el documento del propietario existe solo para que el registro nacional devuelva ese número. Quien ya lo tiene a la vista se ahorra ese paso, su espera y su modo de falla más común (el documento que no corresponde al propietario activo).\n\n⚠️ FASECOLDA **no decodifica los VIN de los modelos nuevos** (medido: ninguno de los 2025, uno de cada nueve de 2026). Para esos casos existe el respaldo por catálogo, que identifica el grupo compatible con marca + año + línea + cilindraje: por eso este endpoint acepta esos cuatro datos como campos opcionales. Mandarlos es la diferencia entre recibir un avalúo aproximado y no recibir ninguno en un vehículo 0 km; con un VIN que la fuente sí decodifica, el cilindraje comprueba que la versión asignada tenga ese motor y, si no lo tiene, el valor sale de la versión que corresponde a tus datos. `origen` dice cuál de los dos caminos respondió (`vin` o `catalogo`). Por los dos, `aproximado` avisa si quedó más de una versión posible y `rangoMercado` las cubre todas: el VIN identifica el modelo, no siempre el acabado, y en 3 de cada 4 corresponde a varias versiones (sus códigos van en `codigosAlternos`; con el cilindraje se descartan las de otro motor).\n\nValor de referencia del gremio asegurador, no un avalúo pericial. Un VIN que no resuelve por ningún camino responde `data: null` y no cobra. Cuesta 1 crédito por consulta con datos. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
@@ -3205,6 +3232,15 @@
                       "max": 109100000
                     },
                     "clase": "CAMIONETA PASAJ.",
+                    "versionesConsideradas": 1,
+                    "codigosAlternos": [],
+                    "valoresPorAnio": [
+                      {
+                        "modelo": 2023,
+                        "valor": 109100000,
+                        "estado": "USADO"
+                      }
+                    ],
                     "codigoHomologado": "05606096",
                     "codigoFoto": [
                       {
@@ -3285,14 +3321,210 @@
         }
       }
     },
+    "/avaluo-base-gravable": {
+      "post": {
+        "operationId": "avaluo-base-gravable",
+        "summary": "Avalúo base gravable (Ministerio de Transporte)",
+        "tags": [
+          "Avalúos (FASECOLDA y base gravable)"
+        ],
+        "description": "Devuelve el **avalúo base gravable** de un vehículo colombiano: el valor que el Ministerio de Transporte fija cada año por resolución, publicado en SIBGA, y sobre el que los departamentos liquidan el impuesto vehicular. Se consulta por placa o por marca, línea y modelo. No es el valor FASECOLDA de `/api/avaluo`: ese es la referencia de mercado de las aseguradoras, y las dos cifras no tienen por qué coincidir.\n\nDos entradas: **por placa** (`placa` + `docType` + `docNumber`; la ficha del registro nacional pone marca, línea, modelo, cilindraje, clase y combustible) o **por características** (`marca` + `linea` + `modelo`, y si los tienes `cilindraje`, `clase` y `combustible`). Si llega `placa`, manda la placa. `periodo` elige el año gravable; sin él, el último publicado.\n\nDevuelve `valor` (el avalúo en pesos para ese modelo), la línea con que el Ministerio lo publica, `valoresPorModelo` (la tabla de esa línea, del modelo más nuevo al más viejo) y, en `vehiculo`, los datos con que se buscó. El Ministerio nombra las líneas a su modo («SAIL LT 4P MT», «DUSTER (LINEA BASE ESTANDAR)») y la tarjeta de propiedad muchas veces no trae la versión: cuando los datos del vehículo corresponden a varias líneas con valores distintos, `aproximado` es true, `versionesPosibles` dice cuántas son, `rangoValor` las cubre y `alternativas` trae cada una con su valor. La principal es la de cilindraje igual, después la que no contradice la carrocería (sedán o hatchback) y después la «línea base estándar», que es la genérica del Ministerio para ese modelo.\n\nSin avalúo responde 404 `consulta_sin_resultado` y no cobra: cuando no hay una línea que corresponda, cuando es una moto de hasta 125 cc (no paga impuesto vehicular, Ley 488 de 1998, art. 141) y cuando el modelo es del año gravable o posterior (un vehículo nuevo se liquida sobre su factura). Por placa, un documento que no es del propietario o una placa sin registro también responden 404 sin cobro. Un `periodo` fuera de rango responde 400 y una falla de la fuente, 502; ninguno cobra. Una respuesta con avalúo queda 3 días en caché, compartida entre las dos entradas, y un hit de caché no cobra. Cuesta 1 crédito por consulta con avalúo. Costo: 1 crédito por consulta con datos.",
+        "x-credits": 1,
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [],
+                "properties": {
+                  "placa": {
+                    "type": "string",
+                    "example": "ABC123",
+                    "description": "Placa del vehículo, para la entrada por placa (con `docType` y `docNumber`). 5 a 7 caracteres alfanuméricos; guiones y espacios se ignoran. Si la mandas, `marca`, `linea`, `modelo`, `cilindraje`, `clase` y `combustible` se ignoran: los pone la ficha del vehículo."
+                  },
+                  "docType": {
+                    "type": "string",
+                    "example": "CC",
+                    "description": "Tipo de documento del propietario, con `placa` (CC, CE, NIT, PA, TI, CD, PPT, RC).",
+                    "enum": [
+                      "CC",
+                      "CE",
+                      "NIT",
+                      "PA",
+                      "TI",
+                      "CD",
+                      "PPT",
+                      "RC"
+                    ]
+                  },
+                  "docNumber": {
+                    "type": "string",
+                    "example": "1020304050",
+                    "description": "Con `placa`. Número de documento del propietario. Alias aceptado: `doc`. Un NIT va con sus 9 dígitos, sin el dígito de verificación (`900123456`, no `9001234567`). Si el vehículo tiene traspaso a persona indeterminada, manda `docNumber` 1111111111."
+                  },
+                  "marca": {
+                    "type": "string",
+                    "example": "MAZDA",
+                    "description": "Entrada por características (sin `placa`): marca del vehículo tal como la trae la tarjeta de propiedad."
+                  },
+                  "linea": {
+                    "type": "string",
+                    "example": "CX-30",
+                    "description": "Entrada por características: línea tal como la trae la tarjeta de propiedad (`CX-30`, `SAIL`, `CB190R`). Con la versión (`DUSTER DYNAMIQUE 4X4`) el avalúo sale exacto más seguido; con el nombre comercial solo, puede salir `aproximado`."
+                  },
+                  "modelo": {
+                    "type": "number",
+                    "example": 2023,
+                    "description": "Entrada por características: año del modelo (en Colombia «modelo» es el año)."
+                  },
+                  "cilindraje": {
+                    "type": "number",
+                    "example": 2488,
+                    "description": "Entrada por características: cilindraje en cc. Opcional, pero separa versiones del mismo nombre con otro motor; sin él, salen todas como alternativas."
+                  },
+                  "clase": {
+                    "type": "string",
+                    "example": "CAMIONETA",
+                    "description": "Entrada por características: clase del vehículo (`AUTOMOVIL`, `CAMIONETA`, `CAMPERO`, `MOTOCICLETA`, `CAMION`, `BUS`, `BUSETA`, `MICROBUS`, `VOLQUETA`…). Sin ella se busca en automóviles, camionetas y motos."
+                  },
+                  "combustible": {
+                    "type": "string",
+                    "example": "GASOLINA",
+                    "description": "Entrada por características: `ELECTRICO`, o el de un híbrido (`GASO ELEC`, `DIES ELEC`), que el Ministerio avalúa en tablas aparte. Con gasolina o diésel no hace falta."
+                  },
+                  "periodo": {
+                    "type": "number",
+                    "example": 2026,
+                    "description": "Año gravable del avalúo (se publican del 2016 en adelante). Sin él, el último publicado."
+                  },
+                  "refresh": {
+                    "type": "boolean",
+                    "example": false,
+                    "description": "Ignora la caché y vuelve a consultar la fuente oficial. Ojo: una consulta refrescada con datos siempre cobra (el hit de caché no)."
+                  }
+                }
+              },
+              "example": {
+                "placa": "ABC123",
+                "docType": "CC",
+                "docNumber": "1020304050"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Consulta ejecutada. Cada fuente reporta su propio status (ok, empty, error).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "source": "avaluoBaseGravable",
+                  "status": "info",
+                  "data": {
+                    "periodo": 2026,
+                    "modelo": 2023,
+                    "valor": 95710000,
+                    "tipoVehiculo": "CAMIONETAS Y CAMPEROS",
+                    "clase": "CAMIONETAS Y CAMPEROS",
+                    "marca": "MAZDA",
+                    "linea": "CX-30 GRAND TOURING",
+                    "cilindraje": 2500,
+                    "watts": null,
+                    "toneladas": null,
+                    "pasajeros": null,
+                    "valoresPorModelo": [
+                      {
+                        "modelo": 2025,
+                        "valor": 110810000
+                      },
+                      {
+                        "modelo": 2024,
+                        "valor": 103370000
+                      },
+                      {
+                        "modelo": 2023,
+                        "valor": 95710000
+                      },
+                      {
+                        "modelo": 2022,
+                        "valor": 88620000
+                      },
+                      {
+                        "modelo": 2021,
+                        "valor": 82070000
+                      }
+                    ],
+                    "aproximado": true,
+                    "versionesPosibles": 2,
+                    "rangoValor": {
+                      "minimo": 95710000,
+                      "maximo": 114650000
+                    },
+                    "alternativas": [
+                      {
+                        "linea": "CX-30 GRAND TOURING LX",
+                        "cilindraje": 2500,
+                        "watts": null,
+                        "toneladas": null,
+                        "pasajeros": null,
+                        "valor": 114650000
+                      }
+                    ],
+                    "fuente": "SIBGA — Sistema de Información Base Gravable de Avalúos del Ministerio de Transporte",
+                    "cobertura": "Avalúo que fija el Ministerio de Transporte por resolución para el período gravable indicado; es la base gravable del impuesto vehicular. No es el valor comercial de FASECOLDA. SIBGA no publica avalúo para un modelo del mismo año gravable o posterior (vehículo nuevo: su base es la factura de venta). Cuando los datos del vehículo corresponden a varias líneas de SIBGA, `aproximado` es true y `rangoValor` las cubre.",
+                    "origen": "placa",
+                    "vehiculo": {
+                      "marca": "MAZDA",
+                      "linea": "CX-30",
+                      "modelo": 2023,
+                      "cilindraje": 2488,
+                      "clase": "CAMIONETA"
+                    }
+                  },
+                  "mode": "live",
+                  "fetchedAt": "2026-07-24T15:04:05.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Cuerpo inválido: placa o documento con formato incorrecto (code: bad_request)."
+          },
+          "401": {
+            "description": "No autenticado o API key inválida (code: unauthorized)."
+          },
+          "402": {
+            "description": "Sin créditos suficientes (code: no_credits). No se cobró nada. El body trae costo (créditos que pide la consulta), saldo (los que tiene la cuenta), comprar (URL para recargar) y desde (el paquete mínimo con su precio). Si la clave tiene un tope de consumo fijado por el dueño de la cuenta y no le alcanza, el code es key_limit_reached y el body trae costo, tope y restante."
+          },
+          "404": {
+            "description": "La fuente oficial respondió y no hay datos para la consulta. No reintentar: el resultado sería el mismo. code: propietario_no_coincide (el documento no es de un propietario activo del vehículo), vehiculo_no_registrado (el vehículo no tiene información registrada) o consulta_sin_resultado. Cada uno de esos códigos trae 10 consultas sin resultado gratis por mes y cuenta, con cuotas independientes; a partir de la 11 de ese código cobra como una consulta normal. Repetir una que ya salió sin resultado no cobra durante 24 horas (se responde de caché con fromCache: true). El body trae charged (si esta consulta cobró) y freeNoResultsLeft (cuántas gratis quedan en el mes para ESE código)."
+          },
+          "429": {
+            "description": "Rate limit excedido: 1000 consultas/minuto por API key (code: rate_limited). Respeta Retry-After."
+          },
+          "500": {
+            "description": "Error interno (code: internal_error)."
+          },
+          "502": {
+            "description": "La fuente oficial no respondió a tiempo (code: source_error). Reintentar más tarde. No se cobra crédito."
+          }
+        }
+      }
+    },
     "/catalogo": {
       "post": {
         "operationId": "catalogo",
         "summary": "Catálogo de marcas, modelos y versiones",
         "tags": [
-          "Avalúo comercial (FASECOLDA)"
+          "Avalúos (FASECOLDA y base gravable)"
         ],
-        "description": "Marcas, modelos, referencias y versiones de vehículos en Colombia, en cascada para poblar un selector: sin filtros trae las marcas y los años; con `marca`, sus referencias; con `marca` + `modelo` (o + `referencia`), las versiones. Cada versión trae su código —el mismo que acepta `/api/avaluo-por-codigo`—, el valor de mercado (`valorUsado`), el precio 0km (`valorNuevo`, solo en años que aún se venden nuevos) y la ficha técnica: los campos planos de siempre (cilindraje, potencia, airbags, puertas, tracción) más `fichaTecnica`, con los 38 campos completos de la guía y sus valores normalizados, y `codigoFoto` con los identificadores de su imagen (vacío si no hay). No pide placa ni documento del propietario. Cada lista viene `null` cuando su filtro ya está decidido; con `listas=todas` vuelven todas. Un filtro que no existe en el catálogo —o una combinación válida que no tiene ni una versión, como una marca que no vendió ese año— responde 404 `consulta_sin_resultado`; las primeras 10 de cada mes no cobran (ver /docs/errores). Costo: 1 crédito por consulta con datos.",
+        "description": "Catálogo de la guía de valores FASECOLDA: marcas, modelos (años), referencias y versiones de vehículos en Colombia, en cascada para poblar un selector: sin filtros trae las marcas y los años; con `marca`, sus referencias; con `marca` + `modelo` (o + `referencia`), las versiones. Cada versión trae su código FASECOLDA —el mismo que acepta `/api/avaluo-por-codigo`—, el valor de mercado (`valorUsado`), el precio 0km (`valorNuevo`, solo en años que aún se venden nuevos) y la ficha técnica: los campos planos de siempre (cilindraje, potencia, airbags, puertas, tracción) más `fichaTecnica`, con los 38 campos completos de la guía y sus valores normalizados, y `codigoFoto` con los identificadores de su imagen (vacío si no hay). No pide placa ni documento del propietario. Cada lista viene `null` cuando su filtro ya está decidido; con `listas=todas` vuelven todas. Un filtro que no existe en el catálogo —o una combinación válida que no tiene ni una versión, como una marca que no vendió ese año— responde 404 `consulta_sin_resultado`; las primeras 10 de cada mes no cobran (ver /docs/errores). Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -3512,7 +3744,7 @@
         "tags": [
           "Vehículo (RUNT)"
         ],
-        "description": "Historial de reclamaciones ante aseguradoras de un vehículo (fuente FASECOLDA, desde 2008): fecha, amparo y `severidad` de cada registro. Solo pide la placa. `severidad: \"mayor\"` = la aseguradora indemnizó el vehículo completo (pérdida total); `\"menor\"` = indemnizó una reparación; `\"desconocida\"` = amparo que la fuente no cataloga. `perdidaTotal` es true SOLO si hay al menos un registro de severidad mayor, así que un carro con reclamaciones menores devuelve `perdidaTotal: false` con `totalSiniestros > 0`. Cobertura parcial: cubre únicamente vehículos que estuvieron asegurados, así que `perdidaTotal: false` significa «no figura», no «nunca chocó». La fuente no informa el valor indemnizado ni la aseguradora. `status` es danger con pérdida total, warn con reclamaciones menores y ok sin registros. Cuesta 2 créditos (la fuente topa las consultas diarias). Costo: 2 créditos por consulta con datos.",
+        "description": "Historial de siniestros de un vehículo asegurado que publica FASECOLDA (Federación de Aseguradores Colombianos), desde 2008: fecha, amparo y `severidad` de cada registro. Solo pide la placa. La fuente se define como el historial de pérdidas de mayor cuantía por colisión y advierte que no es exhaustivo: trae también algunas de menor cuantía, pero una reparación pagada por la aseguradora puede no figurar, y los hurtos no están (para eso, `/api/reporte-hurto`). `severidad: \"mayor\"` = la aseguradora indemnizó el vehículo completo (pérdida total); `\"menor\"` = indemnizó una reparación; `\"desconocida\"` = amparo que la fuente no cataloga. `perdidaTotal` es true SOLO si hay al menos un registro de severidad mayor, así que un carro con reclamaciones menores devuelve `perdidaTotal: false` con `totalSiniestros > 0`. Cobertura parcial: cubre únicamente vehículos que estuvieron asegurados, así que `perdidaTotal: false` significa «no figura», no «nunca chocó». La fuente no informa el valor indemnizado ni la aseguradora. `status` es danger con pérdida total, warn con reclamaciones menores y ok sin registros. Cuesta 2 créditos (la fuente topa las consultas diarias). Costo: 2 créditos por consulta con datos.",
         "x-credits": 2,
         "security": [
           {
@@ -3714,7 +3946,7 @@
         "tags": [
           "Vehículo (RUNT)"
         ],
-        "description": "Denuncias de hurto y demás procesos penales en los que quedó vinculado un vehículo, solo con la placa. Cada registro dice el papel del vehículo en el caso (`categoria`: `hurto`, `receptacion` —vehículo robado decomisado a quien lo tenía—, `abuso_de_confianza`, `incautacion`, `accidente`, `usado_en_delito`, `otro`), el tipo de vinculación literal, la fecha, el número de noticia criminal, el delito, el estado del caso (`ACTIVO` o `INACTIVO` con su motivo de archivo) y los datos del vehículo tal como quedaron en el caso, para cotejarlos con la ficha (una placa mal digitada en una denuncia cae sobre otra placa). Resume con `reportadoHurto` y `denunciaHurtoActiva`, e incluye procesos de extinción de dominio. `status` es danger con una denuncia de hurto activa, warn con cualquier otro registro y ok sin registros. Una placa sin registros cobra: es una respuesta definitiva, aunque no prueba que el vehículo nunca se haya robado (un robo recuperado sin denuncia no aparece). Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
+        "description": "Denuncias de hurto y demás procesos penales en los que quedó vinculado un carro o una moto de Colombia, solo con la placa: noticias criminales y procesos de extinción de dominio. Cada registro dice el papel del vehículo en el caso (`categoria`: `hurto`, `receptacion` —vehículo robado decomisado a quien lo tenía—, `abuso_de_confianza`, `incautacion`, `accidente`, `usado_en_delito`, `otro`), el tipo de vinculación literal, la fecha, el número de noticia criminal, el delito, el estado del caso (`ACTIVO` o `INACTIVO` con su motivo de archivo) y los datos del vehículo tal como quedaron en el caso, para cotejarlos con la ficha (una placa mal digitada en una denuncia cae sobre otra placa). Resume con `reportadoHurto` (algún registro trata al vehículo como lo robado: `hurto` o `receptacion`) y `denunciaHurtoActiva` (una denuncia de hurto con el caso ACTIVO). `status` es danger con una denuncia de hurto activa, warn con cualquier otro registro y ok sin registros. Una placa sin registros cobra: es una respuesta definitiva, aunque no prueba que el vehículo nunca se haya robado (un robo recuperado sin denuncia no aparece), y una denuncia activa no significa que siga desaparecido. Los casos con reserva legal (Ley 1098 de 2006) llegan con `reservado: true` y sin delito, estado ni etapa. Registro sin responder: 502 `source_error`, sin cobro. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -3818,7 +4050,8 @@
                     "cobertura": "Denuncias y procesos penales en los que la placa quedó vinculada. Un vehículo robado y recuperado sin denuncia no aparece; una denuncia activa no significa que el vehículo siga desaparecido. Compara los datos del vehículo de cada registro con la ficha: una placa mal digitada en una denuncia puede caer sobre otra placa."
                   },
                   "mode": "live",
-                  "fetchedAt": "2026-07-24T15:04:05.000Z"
+                  "fetchedAt": "2026-07-24T15:04:05.000Z",
+                  "cost": 1
                 }
               }
             }
@@ -3852,7 +4085,7 @@
         "operationId": "garantias-rgm",
         "summary": "Prendas / garantías mobiliarias",
         "tags": [],
-        "description": "Prendas inscritas sobre un vehículo en el RGM de Confecámaras, por placa. Da el detalle que el RUNT a veces no entrega cuando solo marca la bandera: acreedor(es), deudor/garante (nombre y documento), folio electrónico, fecha de inscripción (formato del portal, dd/mm/aaaa hh:mm:ss) y última operación (inscripción, modificación, ejecución). Sin prendas responde `tienePrenda: false` con `garantias: []`. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
+        "description": "Prendas inscritas sobre un vehículo en el Registro de Garantías Mobiliarias (RGM) de Confecámaras, solo con la placa. Da el detalle que el RUNT a veces no entrega cuando solo marca la bandera: acreedor(es), deudor/garante (nombre y documento), folio electrónico, fecha de inscripción (formato del registro, dd/mm/aaaa hh:mm:ss) y última operación (inscripción, modificación, ejecución). Sin folios responde `tienePrenda: false` con `garantias: []`, que significa «sin folio en ese registro», no «sin prenda»: la bandera de prenda y los embargos salen del RUNT con el documento del propietario (`/api/apto-traspaso`, `/api/consulta`). Registro sin responder: 502 `source_error`, sin cobro. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -4098,7 +4331,7 @@
         "tags": [
           "Licencias de conducción"
         ],
-        "description": "Licencias de conducción por cédula (RUNT ciudadano): datos del conductor (nombre, estado de conductor y de ciudadano, número y fecha de inscripción), el arreglo `licenses` con una entrada por categoría —categoría, estado, número, organismo que expide, expedición, vencimiento, restricciones y, si aplica, resolución y fechas de suspensión— y los bloques de infracciones, solicitudes, certificados de aptitud y médicos, trámites SICOV, pagos ANSV, validaciones de identidad e impuestos de tránsito. Los bloques que el RUNT devuelve vacíos para la mayoría de documentos llegan como arreglos vacíos, no como null. Desde el 6-ago-2026 la fuente oficial exige el `primerApellido` del titular y devuelve el nombre ENMASCARADO (`J**N P***Z`). Acá el campo es OPCIONAL y define el precio: **1 crédito si envías el apellido, 2 si no lo mandas** —en ese caso lo averiguamos por ti—. Si no lo mandas y tampoco se logra averiguar, la respuesta es 400 `apellido_requerido` y no cobra; si el registro de donde lo averiguamos no responde, es 503 `identidad_no_disponible` con `Retry-After`, que tampoco cobra. Dos aclaraciones: el `status` de cada categoría es el estado de la LICENCIA en el RUNT —por eso una categoría con la vigencia vencida puede decir `ACTIVA`; la fecha con la que se lee la vigencia es `dueDate`—, y `infractions: null` significa que esa sección del RUNT no se pudo consultar, no que la persona no tenga multas. Costo: 1 crédito por consulta con datos.",
+        "description": "Licencias de conducción por cédula (RUNT ciudadano): datos del conductor (nombre, estado de conductor y de ciudadano, número y fecha de inscripción), el arreglo `licenses` con una entrada por categoría —categoría, estado, número, organismo que expide, expedición, vencimiento, restricciones y, si aplica, resolución y fechas de suspensión— y los bloques de infracciones, solicitudes, certificados de aptitud y médicos, trámites SICOV, pagos ANSV, validaciones de identidad e impuestos de tránsito. Los bloques que el RUNT devuelve vacíos para la mayoría de documentos llegan como arreglos vacíos, no como null. Desde el 6-ago-2026 la fuente oficial exige el `primerApellido` del titular y devuelve el nombre ENMASCARADO (`J**N P***Z`). Acá el campo es OPCIONAL y define el precio: **1 crédito si envías el apellido, 2 si no lo mandas** —en ese caso lo averiguamos por ti—. Si no lo mandas y tampoco se logra averiguar, la respuesta es 400 `apellido_requerido` y no cobra; si el registro de donde lo averiguamos no responde, es 503 `identidad_no_disponible` con `Retry-After`, que tampoco cobra. Dos aclaraciones: el `status` de cada categoría es el estado de la LICENCIA en el RUNT —por eso una categoría con la vigencia vencida puede decir `ACTIVA`; la fecha con la que se lee la vigencia es `dueDate`—, y `infractions: null` significa que esa sección del RUNT no se pudo consultar, no que la persona no tenga multas. Si sobre la persona pesa una suspensión o cancelación registrada en el SIMIT lo responde `/api/suspension-licencia`, y el detalle de sus comparendos, `/api/comparendos`. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -4245,7 +4478,7 @@
         "operationId": "identidad-br",
         "summary": "Identidad Brasil (CPF)",
         "tags": [],
-        "description": "Nombre completo de una persona brasileña por CPF, contra la certidão de contas julgadas irregulares del TCU. El nombre lo entrega el TCU validando el CPF contra la base de la Receita Federal, y la consulta es SOLO con el CPF: la fecha de nacimiento es opcional y solo se usa si hay contrato SERPRO, la vía que además entrega fecha de nacimiento, edad y situação cadastral. El CPF se valida con sus dos dígitos verificadores ANTES de consultar —uno mal escrito no puede existir— y un CPF que no existe en Receita responde 404 `no_encontrado` sin cobrar. `isAlive` llega `false` SOLO cuando la Receita marca «Titular Falecido» (vía SERPRO); en cualquier otro caso es `null`, y el sexo no se publica (va en `cobertura.noPublicados`). Por TCU la respuesta trae además el código de control de la certidão emitida (validez 30 días). Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
+        "description": "Nombre completo de una persona brasileña por CPF, contra la certidão de contas julgadas irregulares del TCU (Tribunal de Contas da União), que valida el CPF contra la base de la Receita Federal. La consulta va SOLO con el CPF y devuelve `nombre`, `nombres` y `apellidos`; fecha de nacimiento, edad, sexo e `isAlive` llegan en `null` y van en `cobertura.noPublicados`. `fechaNacimiento` es opcional y en la vía actual no cambia la respuesta. El CPF se valida con sus dos dígitos verificadores ANTES de consultar —uno mal escrito no puede existir— y responde 400 sin cobrar; un CPF que no figura en la Receita responde 404 `no_encontrado` sin cobrar. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -4270,7 +4503,7 @@
                   "fechaNacimiento": {
                     "type": "string",
                     "example": "1990-05-14",
-                    "description": "Opcional. La vía por defecto (TCU) consulta solo con el CPF. Si el proyecto tiene contrato SERPRO y mandas la fecha, la consulta va a SERPRO y devuelve además fecha de nacimiento, edad y situação cadastral. Acepta `AAAA-MM-DD`, `DD/MM/AAAA` y `DDMMAAAA`."
+                    "description": "Opcional, y hoy no cambia la respuesta: la consulta va solo con el CPF y la fecha de nacimiento y la edad llegan en `null`. Si la mandas, se acepta en `AAAA-MM-DD`, `DD/MM/AAAA` o `DDMMAAAA`; una fecha que no existe responde 400 `consulta_invalida` sin cobrar."
                   },
                   "refresh": {
                     "type": "boolean",
@@ -4397,7 +4630,7 @@
             "content": {
               "application/json": {
                 "example": {
-                  "source": "identidad-mx",
+                  "source": "identidad",
                   "status": "ok",
                   "data": {
                     "documento": "GARC850101HDFRRL05",
@@ -4457,7 +4690,7 @@
         "tags": [
           "Identidad México (CURP, INE, cédula profesional)"
         ],
-        "description": "Consulta una cédula profesional mexicana por su número en el Registro Nacional de Profesionistas de la SEP. Devuelve los registros exactos con `cedula`, `profesion`, `carrera`, `institucion` y `anioRegistro`. Por minimización de PII NO publica nombre, CURP, fechas personales, género, libro ni foja; `cobertura` declara esas exclusiones. El número se valida antes de reservar crédito: exactamente 7 u 8 dígitos, sin espacios ni guiones; una entrada imposible responde 400 sin cobrar y sin gastar captcha. Una cédula bien formada que no figura responde 404 `no_encontrado` y reembolsa. La consulta requiere salida mexicana y reCAPTCHA v3; un fallo de la SEP, del proxy o del solver también reembolsa, nunca se convierte en negativa. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
+        "description": "Consulta una cédula profesional mexicana por su número en el Registro Nacional de Profesionistas de la SEP. Devuelve los registros exactos con `cedula`, `profesion`, `carrera`, `institucion` y `anioRegistro`. Por minimización de PII NO publica nombre, CURP, fechas personales, género, libro ni foja; `cobertura` declara esas exclusiones. El número se valida antes de reservar crédito: exactamente 7 u 8 dígitos, sin espacios ni guiones; una entrada imposible responde 400 sin cobrar. Una cédula bien formada que no figura responde 404 `no_encontrado` y reembolsa. Si el registro de la SEP no responde, la consulta tampoco se cobra y nunca se convierte en negativa. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -4563,7 +4796,7 @@
         "tags": [
           "Identidad México (CURP, INE, cédula profesional)"
         ],
-        "description": "Valida una Credencial para Votar mexicana con el validador público de Finanzas CDMX contra el INE. Acepta el CIC de 9 dígitos o la combinación OCR de 13 + clave de elector de 18 + emisión de exactamente 2 dígitos; una forma incompleta responde 400 sin cobrar ni gastar proxy/captcha. Publica el `estatus` literal de la fuente (`VIGENTE`, `NO_VIGENTE` u otro que aparezca), `encontrado` y `vigente`; si el estado es nuevo, `vigente` queda `null` en vez de deducirse. NO entrega nombre, datos biográficos ni metadatos de emisión. `DATOS_NO_ENCONTRADOS` responde 404 `no_encontrado` y reembolsa; un captcha rechazado dos veces o una falla de la fuente responde sin cobrar y nunca se convierte en negativa. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
+        "description": "Valida una Credencial para Votar del INE (Instituto Nacional Electoral de México) con el validador público de la Secretaría de Administración y Finanzas de la CDMX. Acepta el CIC de 9 dígitos o la combinación OCR de 13 + clave de elector de 18 + emisión de exactamente 2 dígitos —son los números impresos en la credencial; no lee imágenes—; una forma incompleta responde 400 sin cobrar. Publica el `estatus` literal de la fuente (`VIGENTE` o `NO_VIGENTE`), `encontrado` y `vigente`; un estatus distinto de esos dos responde 502 sin cobrar, en vez de interpretarse. NO entrega nombre, datos biográficos ni metadatos de emisión. `DATOS_NO_ENCONTRADOS` responde 404 `no_encontrado` y reembolsa; una falla de la fuente responde sin cobrar y nunca se convierte en negativa. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -4669,7 +4902,7 @@
         "tags": [
           "Identidad Perú (DNI/CE)"
         ],
-        "description": "Nombres y apellidos de una persona peruana a partir del DNI o del carné de extranjería (CE), contra el Portal Único del Conductor del MTC. El DNI se valida localmente —8 dígitos exactos— y el CE de 9 a 12; un documento imposible responde 400 sin cobrar. La consulta sale por una IP peruana (el portal responde 403 desde fuera de Perú) y respeta el límite de 1 llamada por segundo del registro; si la fuente no responde, el endpoint devuelve 502 `source_error` sin cobrar y no se sustituye por un padrón alternativo. El registro público solo publica nombres y apellidos: fecha de nacimiento, sexo e `isAlive` no existen en esta fuente y viajan en `cobertura.noPublicados`. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
+        "description": "Nombres y apellidos de una persona peruana a partir del DNI o del carné de extranjería (CE), contra el registro de personas del Portal Único del Conductor del MTC (Ministerio de Transportes y Comunicaciones). El DNI se valida localmente —8 dígitos exactos— y el CE de 9 a 12; un documento imposible responde 400 sin cobrar. El registro del MTC no tiene a todos los peruanos: un documento que no figura responde 404 `no_encontrado` y reembolsa. Si la fuente no responde, el endpoint devuelve 502 `source_error` sin cobrar y no se sustituye por un padrón alternativo. El registro solo publica nombres y apellidos: fecha de nacimiento, sexo e `isAlive` llegan en `null` y viajan en `cobertura.noPublicados`. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -4875,7 +5108,7 @@
         "operationId": "contribuyente-cl",
         "summary": "Contribuyente Chile (RUT)",
         "tags": [],
-        "description": "Ficha tributaria de un contribuyente chileno por RUT, contra la Situación Tributaria de Terceros del registro tributario chileno, la vista que ese registro muestra de cualquier tercero. Devuelve nombre/razón social, inicio de actividades con fecha, giros económicos (código, descripción, afecto IVA) y los flags principales (primera categoría, OFE, EMTP, ROFL, RSUB). ⚠️ El registro OCULTA el nombre de las personas naturales ante terceros: llega literalmente `\"**\"` (empresas traen razón social completa); `cobertura` lo declara. Un RUT fuera del registro responde `info` sin datos. Si el registro exige un desafío adicional, la consulta falla cerrada sin cobrar. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
+        "description": "Ficha tributaria de un contribuyente chileno por RUT, contra la Situación Tributaria de Terceros del registro tributario chileno, la vista que ese registro muestra de cualquier tercero. Devuelve nombre/razón social, inicio de actividades con fecha, giros económicos (código, descripción, afecto IVA), timbrajes y los indicadores principales (primera categoría, OFE, EMTP, ROFL, RSUB). ⚠️ El registro OCULTA el nombre de las personas naturales ante terceros: llega literalmente `\"**\"` (las empresas traen razón social completa); `cobertura` lo declara. Un RUT que el registro no tiene responde `encontrado: false` con `status: info` y cobra: es el dato que se vino a verificar. Un RUT con dígito verificador inválido responde 400 sin cobrar, y si el registro no responde, tampoco se cobra. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -5122,7 +5355,7 @@
         "tags": [
           "Empresas Perú (SUNAT, SUNARP)"
         ],
-        "description": "Empresa peruana por RUC contra el padrón reducido oficial de SUNAT: razón social, estado del contribuyente (`ACTIVO`, `BAJA DE OFICIO`…), condición de domicilio (`HABIDO`, `NO HABIDO`…), ubigeo y los componentes de la dirección fiscal tal como los publica el padrón. Cubre las personas jurídicas —RUC de 11 dígitos que empieza por 20—; un RUC con otro prefijo o largo responde 400 sin cobrar. No depende de un portal en vivo, así que responde en menos de un segundo y sin captcha; el padrón se sincroniza cada semana. NO entrega representantes legales, capital ni fecha de constitución, y `cobertura` lo declara. Un RUC que no está en el padrón responde `no_encontrado` y reembolsa. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
+        "description": "Empresa peruana por RUC según el padrón oficial de contribuyentes de SUNAT: razón social, estado del contribuyente (`ACTIVO`, `BAJA DE OFICIO`…), condición de domicilio (`HABIDO`, `NO HABIDO`…), ubigeo y los componentes de la dirección fiscal tal como los publica el padrón. Cubre las personas jurídicas —RUC de 11 dígitos que empieza por 20—; un RUC con otro prefijo o largo responde 400 sin cobrar. Responde en menos de un segundo y sin captcha. Los datos se actualizan cada semana, así que un cambio de estado o de condición de los últimos días puede no estar reflejado. NO entrega representantes legales, capital ni fecha de constitución, y `cobertura` lo declara. Un RUC que no está en el padrón responde `no_encontrado` y reembolsa. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -5336,7 +5569,7 @@
         "tags": [
           "Vehículo Perú (SUNARP, MTC, SUTRAN)"
         ],
-        "description": "Ficha técnica de un vehículo peruano por placa, desde el registro oficial de propiedad vehicular. Devuelve los 13 campos canónicos comunes a todos los países; en Perú el registro publica 5 de ellos y el resto llega en `null`, listados en `cobertura.noPublicados`. Una placa fuera del registro responde `no_encontrado`. No incluye datos del propietario. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
+        "description": "Ficha técnica de un vehículo peruano por placa, desde el registro oficial de propiedad vehicular: marca, línea, año del modelo, color y VIN. Usa los 13 campos canónicos que comparte con la ficha de Chile; en Perú el registro publica 5 de ellos y el resto llega en `null`, listados en `cobertura.noPublicados`. Basta la placa, sin documento del propietario. Una placa fuera del registro responde 404 `no_encontrado` y no cobra. No incluye datos del propietario. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -5696,7 +5929,7 @@
                   "estado": {
                     "type": "string",
                     "example": "CMX",
-                    "description": "Estado que emitió la licencia, como código ISO 3166-2:MX sin el prefijo: `CMX` (Ciudad de México), `GRO` (Guerrero), `MIC` (Michoacán), `PUE` (Puebla), `BCN` (Baja California), Se acepta en minúsculas y con espacios alrededor, y `CDMX` es alias de `CMX`. Ausente o vacío = `CMX`, que es la consulta de la CDMX de siempre. Cualquier otro valor responde 400 con los admitidos.",
+                    "description": "Estado que emitió la licencia, como código ISO 3166-2:MX sin el prefijo: `CMX` (Ciudad de México), `GRO` (Guerrero), `MIC` (Michoacán), `PUE` (Puebla) y `BCN` (Baja California). Se acepta en minúsculas y con espacios alrededor, y `CDMX` es alias de `CMX`. Ausente o vacío = `CMX`, que es la consulta de la CDMX de siempre. Cualquier otro valor responde 400 con los admitidos.",
                     "enum": [
                       "CMX",
                       "CDMX",
@@ -5709,7 +5942,7 @@
                   "licencia": {
                     "type": "string",
                     "example": "A1234567",
-                    "description": "Número de la licencia (en Guerrero, el folio). Obligatoria con `estado` `GRO`, `MIC`, `PUE` o `BCN`; con `CMX` se ignora. Se aceptan los alias `numeroLicencia`, `noLicencia`, `no_licencia` y `folio`. Se normaliza con trim, mayúsculas y sin espacios internos (los guiones se conservan): de 3 a 20 caracteres de letras, números o guiones, máximo 15 en Guerrero, exactamente 15 dígitos en MEX y 1 a 14 letras/números sin guiones en SON."
+                    "description": "Número de la licencia (en Guerrero, el folio). Obligatoria con `estado` `GRO`, `MIC`, `PUE` o `BCN`; con `CMX` se ignora. Se aceptan los alias `numeroLicencia`, `noLicencia`, `no_licencia` y `folio`. Se normaliza con trim, mayúsculas y sin espacios internos (los guiones se conservan): de 3 a 20 caracteres de letras, números o guiones, y máximo 15 en Guerrero."
                   },
                   "fechaExpedicion": {
                     "type": "string",
@@ -5788,7 +6021,7 @@
         "tags": [
           "Vehículo Perú (SUNARP, MTC, SUTRAN)"
         ],
-        "description": "Certificados de inspección técnica vehicular (CITV) de un vehículo peruano por placa: el equivalente a la tecnomecánica. Devuelve si hay un certificado vigente y hasta cuándo, y los **tres certificados más recientes** (es lo que publica el registro) con número, vigencia, resultado, estado, centro de inspección, tipo de servicio y observaciones. `status` es `ok` con certificado vigente, `warn` si solo hay historial vencido e `info` sin certificados. Una placa sin certificados es una respuesta válida (`certificados` vacío, `vigente: false`) y cobra. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
+        "description": "Certificados de inspección técnica vehicular (CITV) de un vehículo peruano por placa, desde el registro del MTC (Ministerio de Transportes y Comunicaciones): el equivalente a la tecnomecánica. Devuelve si hay un certificado vigente y hasta cuándo, y los **tres certificados más recientes** (es lo que publica el registro) con número, vigencia, resultado, estado, centro de inspección, tipo de servicio y observaciones. `status` es `ok` con certificado vigente, `warn` si solo hay historial vencido e `info` sin certificados. Una placa sin certificados es una respuesta válida (`certificados` vacío, `vigente: false`) y cobra. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -5914,7 +6147,7 @@
         "tags": [
           "Vehículo Chile (Registro Civil, MTT, Juzgados de Policía Local)"
         ],
-        "description": "Ficha de un vehículo chileno por patente, con el **mismo contrato de trece campos** que Perú y México. Devuelve tipo, marca, línea, año, VIN y si el vehículo está o estuvo inscrito como transporte público o escolar (`servicioPublico`), más tres extras que Chile sí publica: el sello de emisiones, el número de motor y el de chasis. Los siete campos que los registros chilenos no publican llegan en `null` y quedan enumerados en `cobertura.noPublicados`, para distinguir \"este vehículo no tiene el dato\" de \"Chile no publica ese dato\". `servicioPublico` llega en `null` —no en `false`— si ese registro no respondió. No incluye datos del propietario. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
+        "description": "Ficha de un vehículo chileno por patente, con el **mismo contrato de trece campos** que Perú, desde dos registros del MTT (Ministerio de Transportes y Telecomunicaciones): la base central de las Plantas de Revisión Técnica (PRT) y el Registro Nacional de Servicios de Transporte Público y Escolar. Devuelve tipo, marca, línea, año, VIN y si el vehículo está o estuvo inscrito como transporte público o escolar (`servicioPublico`), más tres extras que Chile sí publica: el sello de emisiones, el número de motor y el de chasis. Los siete campos que los registros chilenos no publican llegan en `null` y quedan enumerados en `cobertura.noPublicados`, para distinguir \"este vehículo no tiene el dato\" de \"Chile no publica ese dato\". `servicioPublico` llega en `null` —no en `false`— si ese registro no respondió. Una patente que no está en el registro responde 404 `no_encontrado` y no cobra. No es el Certificado de Anotaciones Vigentes ni incluye datos del propietario. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -5999,8 +6232,7 @@
                   },
                   "portalUrl": "https://www.prt.cl/Paginas/RevisionTecnica.aspx",
                   "mode": "live",
-                  "fetchedAt": "2026-07-24T15:04:05.000Z",
-                  "cost": 1
+                  "fetchedAt": "2026-07-24T15:04:05.000Z"
                 }
               }
             }
@@ -6036,7 +6268,7 @@
         "tags": [
           "Vehículo Chile (Registro Civil, MTT, Juzgados de Policía Local)"
         ],
-        "description": "Revisión técnica de un vehículo chileno por patente, desde la base central que consolida todas las Plantas de Revisión Técnica del país. Devuelve si hay una revisión vigente y hasta cuándo, la ficha del vehículo (tipo, marca, modelo, año, motor, chasis y tipo de sello) y el **historial completo** de revisiones con fecha, planta, número de certificado, vencimiento y estado. Cada revisión aprobada aparece dos veces —`tipo: \"mecanica\"` y `tipo: \"gases\"`—: son las dos pruebas del mismo certificado y una puede faltar. `vigenteHasta` se entrega también cuando ya venció, para responder desde cuándo. `status` es `ok` con revisión vigente, `warn` si solo hay historial vencido e `info` sin revisiones. Una patente sin revisiones es una respuesta válida y cobra. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
+        "description": "Revisión técnica de un vehículo chileno por patente, desde la base central del MTT (Ministerio de Transportes y Telecomunicaciones) que consolida todas las Plantas de Revisión Técnica (PRT) del país. Devuelve si hay una revisión vigente y hasta cuándo, la ficha del vehículo (tipo, marca, modelo, año, motor, chasis y tipo de sello) y el **historial completo** de revisiones con fecha, planta, número de certificado, vencimiento y estado. Cada revisión aprobada aparece dos veces —`tipo: \"mecanica\"` y `tipo: \"gases\"`—: son las dos pruebas del mismo certificado y una puede faltar. `vigenteHasta` se entrega también cuando ya venció, para responder desde cuándo. `status` es `ok` con revisión vigente, `warn` si solo hay historial vencido e `info` sin revisiones. Una patente con ficha y sin revisiones es una respuesta válida y cobra; una patente que el registro no tiene responde 404 `no_encontrado` y no cobra. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -6262,7 +6494,7 @@
         "tags": [
           "Vehículo Chile (Registro Civil, MTT, Juzgados de Policía Local)"
         ],
-        "description": "Multas de tránsito de un vehículo chileno por patente, unidas de tres registros: el detalle con importes de los Juzgados de Policía Local de todo el país (`origen: \"detalle\"`), el consolidado nacional de multas no pagadas (`origen: \"nacional\"`) y las infracciones detectadas por cámaras en los últimos 60 días, que todavía no llegan al juzgado (`origen: \"camaras\"`). Devuelve el total, las pendientes, el monto pendiente en pesos y cada multa con juzgado, comuna, rol de la causa, fecha, monto, infracción y número de denuncia. El `monto` es multa + arancel, que es lo que se paga en ventanilla. Los dos primeros registros listan las mismas causas y **se cruzan por el rol**, así que ninguna aparece dos veces; una causa que solo está en el consolidado llega sin monto. Trae además `permisoCirculacion`, con las multas registradas al corte del 30 de noviembre y si eso bloquea el permiso del año siguiente, que es la pregunta comercial real. El bloque `cobertura` dice cómo respondió cada registro (`ok`, `sin_datos`, `error`): si uno falla, los otros se entregan igual, y si el consolidado nacional no respondió el `status` nunca es `ok`. No incluye datos del propietario. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
+        "description": "Multas de tránsito de un vehículo chileno por patente, unidas de tres registros: el detalle con importes de los Juzgados de Policía Local de todo el país (`origen: \"detalle\"`), el Registro de Multas de Tránsito No Pagadas del Servicio de Registro Civil e Identificación (`origen: \"nacional\"`) y las infracciones detectadas por las cámaras del Ministerio de Transportes en los últimos 60 días, que todavía no llegan al juzgado (`origen: \"camaras\"`). Devuelve el total, las pendientes, el monto pendiente en pesos y cada multa con juzgado, comuna, rol de la causa, fecha, monto, infracción y número de denuncia. El `monto` es multa + arancel, que es lo que se paga en ventanilla. Los dos primeros registros listan las mismas causas y **se cruzan por el rol**, así que ninguna aparece dos veces; una causa que solo está en el consolidado llega sin monto. Trae además `permisoCirculacion`, con las multas registradas al corte del 30 de noviembre y si eso bloquea el permiso del año siguiente, que es la pregunta comercial real. El bloque `cobertura` dice cómo respondió cada registro (`ok`, `sin_datos`, `error`): si uno falla, los otros se entregan igual y la respuesta cobra; si el consolidado nacional no respondió, el `status` nunca es `ok` y esa respuesta parcial no se guarda en caché. Solo se reembolsa cuando no respondió ninguno de los tres. Una patente sin multas es una respuesta válida y cobra. No incluye datos del propietario. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -6663,7 +6895,7 @@
         "tags": [
           "Vehículo Chile (Registro Civil, MTT, Juzgados de Policía Local)"
         ],
-        "description": "Tasación fiscal del año y **valor del permiso de circulación** de un vehículo liviano chileno, con su ficha técnica: versión, tipo, puertas, cilindrada, potencia, combustible, transmisión y tracción. Tres formas de preguntar: `placa`; `codigoSii` + `anio`; o `marca` + `modelo` + `anio` (+ `version` opcional). La patente identifica el modelo pero no la versión exacta, así que cuando varias versiones calzan (`coincidencia: \"multiple\"`) la respuesta trae todos los `candidatos` y el `rango` de tasación y de permiso, y deja `tasacion` y `permisoCirculacion` en `null` en vez de elegir una versión al azar; con una sola (`unica` o `codigo`) vienen llenos. Consultando por patente, `anioAjustado: true` indica que se usó el año siguiente como año modelo (la ficha da el de fabricación). Los valores rigen de febrero a enero del año siguiente (`vigencia`), en pesos chilenos, con la exención de los eléctricos ya aplicada. Los modelos del año en curso aún no tienen tasación: su primer permiso se calcula sobre la factura y responden 404 sin cobro, igual que un vehículo sin coincidencia. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
+        "description": "Tasación fiscal del año, según la tabla oficial anual, y **valor del permiso de circulación** de un vehículo liviano chileno, con su ficha técnica: versión, tipo, puertas, cilindrada, potencia, combustible, transmisión y tracción. Tres formas de preguntar: `placa`; `codigoSii` + `anio`; o `marca` + `modelo` + `anio` (+ `version` opcional). La patente identifica el modelo pero no la versión exacta, así que cuando varias versiones calzan (`coincidencia: \"multiple\"`) la respuesta trae todos los `candidatos` y el `rango` de tasación y de permiso, y deja `tasacion` y `permisoCirculacion` en `null` en vez de elegir una versión al azar; con una sola (`unica` o `codigo`) vienen llenos. Consultando por patente, `anioAjustado: true` indica que se usó el año siguiente como año modelo (la ficha da el de fabricación). Los valores rigen de febrero a enero del año siguiente (`vigencia`), en pesos chilenos, con la exención de los eléctricos ya aplicada. Los modelos del año en curso aún no tienen tasación: su primer permiso se calcula sobre la factura y responden 404 sin cobro, igual que un vehículo sin coincidencia. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -6920,7 +7152,7 @@
         "tags": [
           "Vehículo Perú (SUNARP, MTC, SUTRAN)"
         ],
-        "description": "Papeletas de tránsito PENDIENTES de un vehículo peruano por placa, unidas de tres registros: el récord nacional de infracciones en carreteras (`origen: \"nacional\"`), las papeletas de Lima Metropolitana (`origen: \"lima\"`) y las de la Provincia Constitucional del Callao (`origen: \"callao\"`). Devuelve el total, las pendientes, el monto pendiente en soles y cada papeleta con número, fecha, código y descripción de la infracción, gravedad, monto, estado y entidad. `monto` es la deuda viva: en Lima, importe + costas − descuento; en el Callao, el importe insoluto. El registro nacional no publica montos, así que ahí llega `null` y `montoPendiente` suma solo las que lo traen. `descripcion` es el texto de la infracción según el Reglamento Nacional de Tránsito y llega `null` cuando el código pertenece a otro reglamento; `tipoRegistro` es el rótulo con que el registro nacional clasifica el documento y nunca describe la infracción. Las pagadas no aparecen. El bloque `cobertura` dice cómo respondió cada registro (`ok`, `sin_datos`, `error`): si uno falla, los otros igual se entregan. `status` es `warn` con pendientes y `ok` sin ellas. Una placa sin papeletas es una respuesta válida y cobra. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
+        "description": "Papeletas de tránsito PENDIENTES de un vehículo peruano por placa, unidas de tres registros: el récord nacional de infracciones en carreteras de la SUTRAN (`origen: \"nacional\"`), las papeletas de Lima Metropolitana del SAT de Lima (`origen: \"lima\"`) y las de la Provincia Constitucional del Callao (`origen: \"callao\"`), que no reporta a los otros dos. Devuelve el total, las pendientes, el monto pendiente en soles y cada papeleta con número, fecha, código y descripción de la infracción, gravedad, monto, estado y entidad. `monto` es la deuda viva: en Lima, importe + costas − descuento; en el Callao, el importe insoluto. El registro nacional no publica montos, así que ahí llega `null` y `montoPendiente` suma solo las que lo traen. `descripcion` es el texto de la infracción según el Reglamento Nacional de Tránsito y llega `null` cuando el código pertenece a otro reglamento; `tipoRegistro` es el rótulo con que el registro nacional clasifica el documento y nunca describe la infracción. Las pagadas no aparecen. El bloque `cobertura` dice cómo respondió cada registro (`ok`, `sin_datos`, `error`): si uno falla, los otros igual se entregan y la respuesta cobra; solo se reembolsa si no respondió ninguno. `status` es `warn` con pendientes y `ok` sin ellas. Una placa sin papeletas es una respuesta válida y cobra. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -7040,7 +7272,7 @@
         "tags": [
           "Licencias de conducción Perú (MTC)"
         ],
-        "description": "Récord del conductor peruano por documento: licencias de conducir con número, clase y categoría, estado (`VIGENTE` o compuestos como `CANCELADA/CONDUCTOR INHABILITADO`), fechas de expedición y revalidación y restricciones, más las sanciones (resolución, fechas de inicio y fin, y `estado` derivado de esas fechas). No devuelve nombre ni datos de la persona: solo lo que describe la licencia. `puntos` llega siempre `null`: el registro no los publica. `status` es `ok` con licencia vigente, `warn` con cualquier otro estado o sanción vigente e `info` sin licencia. Un documento sin licencia es una respuesta válida (`tieneLicencia: false`) y cobra; un DNI que no tenga exactamente 8 dígitos responde 400 `consulta_invalida` sin cobrar. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
+        "description": "Récord del conductor peruano por DNI o carné de extranjería, desde el registro de licencias del MTC (Ministerio de Transportes y Comunicaciones): licencias de conducir (brevetes) con número, clase y categoría, estado (`VIGENTE` o compuestos como `CANCELADA/CONDUCTOR INHABILITADO`), fechas de expedición y revalidación y restricciones, más las sanciones (resolución, fechas de inicio y fin, y `estado` derivado de esas fechas). No devuelve nombre ni datos de la persona: solo lo que describe la licencia. `puntos` llega siempre `null`: el registro no los publica. `status` es `ok` con licencia vigente, `warn` con cualquier otro estado o sanción vigente e `info` sin licencia. Un documento sin licencia es una respuesta válida (`tieneLicencia: false`) y cobra; un DNI que no tenga exactamente 8 dígitos (o un CE de menos de 9) responde 400 `bad_request` sin cobrar. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -7065,7 +7297,7 @@
                   "tipoDocumento": {
                     "type": "string",
                     "example": "DNI",
-                    "description": "`DNI` (default, 8 dígitos) o `CE` (carné de extranjería, 9 dígitos).",
+                    "description": "`DNI` (default, 8 dígitos) o `CE` (carné de extranjería, 9 a 12 dígitos).",
                     "enum": [
                       "DNI",
                       "CE"
@@ -7111,7 +7343,7 @@
                     "sanciones": [],
                     "puntos": null
                   },
-                  "portalUrl": "https://recordconductor.mtc.gob.pe/",
+                  "portalUrl": "https://licencias.mtc.gob.pe/",
                   "mode": "live",
                   "fetchedAt": "2026-07-24T15:04:05.000Z",
                   "cost": 1
@@ -7150,7 +7382,7 @@
         "tags": [
           "Antecedentes de personas"
         ],
-        "description": "Antecedentes disciplinarios de una persona por documento, del sistema SIRI de la Procuraduría General de la Nación. Devuelve si registra sanciones o inhabilidades vigentes, el nombre completo del titular y el número del certificado para verificarlo ante la entidad. Cuando hay anotaciones vienen ESTRUCTURADAS —sanción, término, clase, delitos, providencia (autoridad y fechas) e inhabilidades con su vigencia—, no como bloque de texto. `inhabilitadoHasta` resume la fecha más lejana de todas: es lo que responde \"¿puedo vincular a esta persona hoy?\" sin recorrer el resto (un certificado real trajo 323 anotaciones, y `anotaciones` viene topada en 50 con el conteo real en `totalAnotaciones`). Sin antecedentes responde `tieneAntecedentes: false` — y esa respuesta también cobra: es el dato que se necesita para contratar o vincular a alguien. `certificadoNumero` y `fechaExpedicion` pueden venir **vacíos**: el veredicto sale del mismo registro por una vía que no expide el PDF, y se usa cuando la expedición está lenta o el registro ya agotó los certificados que emite al día para ese documento — así la respuesta llega en segundos en vez de fallar. Con `refresh: true` se vuelve a intentar el certificado. Cuando el veredicto es positivo, el detalle de las anotaciones sale siempre del certificado. Si el registro está limitando la consulta responde **503 `fuente_saturada` con cabecera `Retry-After`** y NO cobra. Hay un caso en el que el registro responde 200 **sin veredicto**: cuando la Registraduría no reporta vigente el documento (cancelado por muerte, por doble cedulación o reemplazado), la Procuraduría no expide certificado pero sí informa quién es el titular y por qué. Ahí llegan `documentoVigente: false`, el motivo en `estadoDocumento` y **`tieneAntecedentes: null`**: null significa que el registro no se pronunció, así que no debe leerse como `false`. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
+        "description": "Antecedentes disciplinarios de una persona por documento (CC, CE, NIT, PPT o PEP), del sistema SIRI de la Procuraduría General de la Nación: si registra sanciones o inhabilidades vigentes, con el nombre completo del titular y el número del certificado para verificarlo ante la entidad. Cuando hay anotaciones vienen ESTRUCTURADAS —sanción, término, clase, delitos, providencia (autoridad y fechas) e inhabilidades con su vigencia—, no como bloque de texto. `inhabilitadoHasta` resume la fecha más lejana de todas: es lo que responde \"¿puedo vincular a esta persona hoy?\" sin recorrer el resto (un certificado real trajo 323 anotaciones, y `anotaciones` viene topada en 50 con el conteo real en `totalAnotaciones`). Sin antecedentes responde `tieneAntecedentes: false` — y esa respuesta también cobra: es el dato que se necesita para contratar o vincular a alguien. `certificadoNumero` y `fechaExpedicion` pueden venir **vacíos**: el veredicto sale del mismo registro por una vía que no expide el PDF, y se usa cuando la expedición está lenta o el registro ya agotó los certificados que emite al día para ese documento — así la respuesta llega en segundos en vez de fallar. Con `refresh: true` se vuelve a intentar el certificado. Cuando el veredicto es positivo, el detalle de las anotaciones sale siempre del certificado. Si el registro está limitando la consulta responde **503 `fuente_saturada` con cabecera `Retry-After`** y NO cobra. Hay un caso en el que el registro responde 200 **sin veredicto**: cuando la Registraduría no reporta vigente el documento (cancelado por muerte, por doble cedulación o reemplazado), la Procuraduría no expide certificado pero sí informa quién es el titular y por qué. Ahí llegan `documentoVigente: false`, el motivo en `estadoDocumento` y **`tieneAntecedentes: null`**: null significa que el registro no se pronunció, así que no debe leerse como `false`. El certificado original en PDF sale por `/api/certificado-antecedentes`. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -7188,7 +7420,7 @@
                   "primerNombre": {
                     "type": "string",
                     "example": "JUAN",
-                    "description": "Primer nombre del titular. OPCIONAL y no lo exige la fuente: solo ahorra un par de peticiones al resolver la pregunta de seguridad del portal. No cambia el resultado ni la caché."
+                    "description": "Primer nombre del titular. OPCIONAL y no lo exige la fuente: puede agilizar la consulta. No cambia el resultado ni la caché."
                   },
                   "refresh": {
                     "type": "boolean",
@@ -7294,7 +7526,7 @@
         "tags": [
           "Antecedentes de personas"
         ],
-        "description": "Antecedentes fiscales de una persona natural por documento, del Boletín de Responsables Fiscales (SIBOR) de la Contraloría General de la República. Devuelve si está reportada como responsable fiscal y el código con el que se comprueba la autenticidad del certificado ante la entidad. Es el requisito para contratar con el Estado y para posesionarse en cargos públicos. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
+        "description": "Antecedentes fiscales de una persona natural por documento (CC, CE, TI, PA, PPT o PEP), del Boletín de Responsables Fiscales (SIBOR) de la Contraloría General de la República: si está reportada como responsable fiscal, con la leyenda del certificado y el código con el que se comprueba su autenticidad ante la entidad. Es el requisito para contratar con el Estado y para posesionarse en cargos públicos. Una respuesta «no reportado» COBRA: es el dato que se vino a comprobar. ⚠️ La Contraloría certifica «no reportado» también para documentos que **no existen**, y su respuesta no trae el nombre del titular: para confirmar que el documento tiene titular está `/api/cedula`. El certificado original en PDF sale por `/api/certificado-antecedentes`. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -7398,7 +7630,7 @@
         "tags": [
           "Antecedentes de personas"
         ],
-        "description": "Antecedentes judiciales de una persona por documento, del sistema de la Policía Nacional. Certifica si la persona **tiene asuntos pendientes con las autoridades judiciales HOY**; por la Sentencia SU-458 de 2012 la consulta de terceros no revela condenas ya cumplidas o prescritas, así que no es un historial penal. `descripcion` trae la leyenda textual del registro, que tiene dos formas para el caso sin asuntos pendientes y no son intercambiables: conviene leerla, no solo la bandera. Devuelve además el nombre del titular en orden apellidos-nombres. **`nombre` vacío es una señal, no un hueco**: el registro omite esa línea cuando el documento no figura en la Registraduría. **Cuesta 2 créditos**: es el único endpoint de la familia que paga un resolvedor de captcha en cada consulta viva. Un hit de caché no cobra, y si la fuente falla se devuelven los 2. Costo: 2 créditos por consulta con datos.",
+        "description": "Antecedentes judiciales de una persona por documento (CC, CE, PA o CD), del registro de la Policía Nacional: si **tiene asuntos pendientes con las autoridades judiciales HOY**. Por la Sentencia SU-458 de 2012 la consulta de terceros no revela condenas ya cumplidas o prescritas, así que no es un historial penal. `descripcion` trae la leyenda textual del registro, que tiene dos formas para el caso sin asuntos pendientes y no son intercambiables: conviene leerla, no solo la bandera. Devuelve además el nombre del titular en orden apellidos-nombres. **`nombre` vacío es una señal, no un hueco**: el registro omite esa línea cuando el documento no figura en la Registraduría. **Cuesta 2 créditos** porque sostener esta fuente en vivo cuesta más que la de un endpoint de 1 crédito. Un hit de caché no cobra, y si la fuente falla se devuelven los 2. Costo: 2 créditos por consulta con datos.",
         "x-credits": 2,
         "security": [
           {
@@ -7501,7 +7733,7 @@
         "tags": [
           "Antecedentes de personas"
         ],
-        "description": "Medidas correctivas pendientes por cumplir de una persona, del Registro Nacional de Medidas Correctivas (**RNMC**) creado por la **Ley 1801 de 2016**, el Código Nacional de Seguridad y Convivencia Ciudadana. Son las sanciones por comportamientos contrarios a la convivencia —riñas, consumo en espacio público, porte de armas blancas, ruido— y quedan pendientes hasta que la persona paga la multa o cumple la medida pedagógica. **No es lo mismo que `/api/antecedentes-judiciales`**: aquél son asuntos pendientes con autoridades JUDICIALES y éste sanciones de POLICÍA; una persona limpia en uno puede no estarlo en el otro, así que una verificación seria consulta los dos. Devuelve el veredicto, el nombre completo del titular **sin enmascarar** (solo con cédula de ciudadanía: con los demás tipos el certificado no lo trae y `nombre` viene vacío), el número de registro con el que se verifica el certificado ante la Policía —ese número lo imprime la Policía solo en el certificado SIN medidas; cuando el certificado trae medidas, ese campo viene vacío— y el texto oficial literal, listo para mostrar o imprimir. Con cédula de ciudadanía (`CC`) requiere la **fecha de expedición** del documento: la exige la fuente para autenticar, no nosotros. Con cédula de extranjería, tarjeta de identidad, pasaporte, PPT o PEP el registro no la pide: la que llegue se ignora. El registro no tiene PPT ni PEP; esos dos se consultan como documento de identificación extranjero y como cédula de extranjería, y cuenta la medida que aparezca con cualquiera de los dos. Una respuesta \"no tiene medidas\" **COBRA** —es el dato que se vino a comprar—; una fecha que no coincide responde 404 y no cobra. ⚠️ **Advertencia de cobertura que conviene conocer**: el registro certifica \"sin medidas correctivas\" también para documentos que **no existen**, así que este veredicto no prueba que la persona exista; para eso está `/api/cedula`. Fuera de la cédula ni siquiera hay fecha que valide: cualquier número sin registros sale \"sin medidas\". Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
+        "description": "Antecedentes de medidas correctivas de la Policía Nacional por documento: si la persona tiene medidas correctivas pendientes por cumplir en el Registro Nacional de Medidas Correctivas (**RNMC**), creado por la **Ley 1801 de 2016**, el Código Nacional de Seguridad y Convivencia Ciudadana. Son las sanciones por comportamientos contrarios a la convivencia —riñas, consumo en espacio público, porte de armas blancas, ruido— y quedan pendientes hasta que la persona paga la multa o cumple la medida pedagógica. **No es lo mismo que `/api/antecedentes-judiciales`**: aquél son asuntos pendientes con autoridades JUDICIALES y éste sanciones de POLICÍA; una persona limpia en uno puede no estarlo en el otro, así que una verificación seria consulta los dos. Devuelve el veredicto, el nombre completo del titular **sin enmascarar** (solo con cédula de ciudadanía: con los demás tipos el certificado no lo trae y `nombre` viene vacío), el número de registro con el que se verifica el certificado ante la Policía —ese número lo imprime la Policía solo en el certificado SIN medidas; cuando el certificado trae medidas, ese campo viene vacío— y el texto oficial literal, listo para mostrar o imprimir. Con cédula de ciudadanía (`CC`) requiere la **fecha de expedición** del documento: la exige la fuente para autenticar, no nosotros. Con cédula de extranjería, tarjeta de identidad, pasaporte, PPT o PEP el registro no la pide: la que llegue se ignora. El registro no tiene PPT ni PEP; esos dos se consultan como documento de identificación extranjero y como cédula de extranjería, y cuenta la medida que aparezca con cualquiera de los dos. Una respuesta \"no tiene medidas\" **COBRA** —es el dato que se vino a comprar—; una fecha que no coincide responde 404 y no cobra. ⚠️ **Advertencia de cobertura que conviene conocer**: el registro certifica \"sin medidas correctivas\" también para documentos que **no existen**, así que este veredicto no prueba que la persona exista; para eso está `/api/cedula`. Fuera de la cédula ni siquiera hay fecha que valide: cualquier número sin registros sale \"sin medidas\". Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -7613,7 +7845,7 @@
         "tags": [
           "Antecedentes de personas"
         ],
-        "description": "Búsqueda de una persona o empresa en las listas de sanciones de OFAC (Departamento del Tesoro de EE. UU.): la lista SDN —la \"lista Clinton\"— y las listas consolidadas no-SDN. Se consulta POR NOMBRE, no por documento: estas listas no manejan cédulas. Devuelve cada coincidencia con su puntaje 0–1, el programa de sanciones, la lista de origen y si el emparejamiento fue contra un alias (a.k.a.). La búsqueda cubre también los ~21.000 alias registrados, que es donde aparecen las variantes de escritura. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
+        "description": "Búsqueda por nombre de una persona o empresa en las listas de sanciones de OFAC (Departamento del Tesoro de Estados Unidos): la lista SDN —la \"lista Clinton\"— y las listas consolidadas no-SDN. Se consulta POR NOMBRE, no por documento: estas listas no manejan cédulas. Devuelve cada coincidencia con su puntaje 0–1, el programa de sanciones, la lista de origen y si el emparejamiento fue contra un alias (a.k.a.). La búsqueda cubre también los ~21.000 alias registrados, que es donde aparecen las variantes de escritura. Para buscar el mismo nombre también en la ONU, el FBI, la DEA y Europol está `/api/listas-internacionales`. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -7721,7 +7953,7 @@
         "tags": [
           "Antecedentes de personas"
         ],
-        "description": "Las cinco listas internacionales de personas buscadas y sancionadas en UNA sola llamada: OFAC (SDN y consolidadas no-SDN), ONU (lista consolidada del Consejo de Seguridad), FBI (cartel de búsqueda), DEA (fugitivos) y Europol (los más buscados de la UE). Se consulta POR NOMBRE, no por documento, porque ninguna de estas listas maneja cédulas. Devuelve las coincidencias unificadas con su puntaje 0–1 y, además, el estado de CADA lista. Si alguna lista no respondió y ninguna encontró una coincidencia, la consulta devuelve `source_error` sin cobro: no se declara «limpio» lo que no se pudo verificar. Si otra lista sí encontró una coincidencia, el positivo se entrega y la lista caída queda declarada. Las cinco se descargan y se buscan en local (refresco de 24 h). ⚠️ La lista de la DEA exige salida por proxy residencial; sin ella esa lista reporta error y la consulta no cobra si no hay coincidencias. Cuesta 2 créditos. Costo: 2 créditos por consulta con datos.",
+        "description": "Búsqueda por nombre en las cinco listas internacionales de personas buscadas y sancionadas, en UNA sola llamada: OFAC (SDN y consolidadas no-SDN), ONU (lista consolidada del Consejo de Seguridad), FBI (cartel de búsqueda), DEA (fugitivos) y Europol (los más buscados de la UE). Se consulta por nombre y no por documento porque ninguna de estas listas maneja cédulas. Devuelve las coincidencias unificadas con su puntaje 0–1 y, además, el estado de CADA lista. Si alguna lista no respondió y ninguna encontró una coincidencia, la consulta devuelve `source_error` sin cobro: no se declara «limpio» lo que no se pudo verificar. Si otra lista sí encontró una coincidencia, el positivo se entrega y la lista caída queda declarada. Las cinco se descargan y se buscan en local (refresco de 24 h), así que responde en menos de un segundo. Para solo OFAC está `/api/listas-restrictivas`, por 1 crédito. Cuesta 2 créditos. Costo: 2 créditos por consulta con datos.",
         "x-credits": 2,
         "security": [
           {
@@ -7971,7 +8203,7 @@
         "tags": [
           "Certificados en PDF"
         ],
-        "description": "Las cinco verificaciones de antecedentes de una persona en **una sola llamada**, cada una con su **PDF para ver o descargar**: disciplinarios (Procuraduría), fiscales (Contraloría), judiciales (Policía Nacional) y las listas de sanciones de **OFAC** y de la **ONU**. Procuraduría y Contraloría entregan el **certificado original** que expide la entidad (`pdf.tipo: \"oficial\"`), con su número o código de verificación. La Policía, OFAC y la ONU no expiden documento: para ellas el PDF es una **constancia de consulta** que emite PlacApi (`pdf.tipo: \"constancia\"`) y dice que no reemplaza un certificado de la entidad. Basta con el documento: el nombre para buscar en OFAC y ONU se toma del registro, y se busca también en variantes cortas (primer nombre y apellidos) para que no se escape alguien listado con menos nombres; si mandas `nombre`, se usa ese. `consultas` permite pedir solo algunas. **Cobro por consulta: 2 créditos con resultado y PDF, 1 con resultado sin PDF, 0 si falla o no aplica** — 10 créditos las cinco completas, y la respuesta declara el total en `cost`. Tarda lo que la consulta más lenta: la Procuraduría expide el certificado en unos 7 s con el registro sano y hasta 140 s en un bache. Costo: 10 créditos por consulta con datos.",
+        "description": "Las cinco verificaciones de antecedentes de una persona por cédula en **una sola llamada**, cada una con su **PDF para ver o descargar**: disciplinarios (Procuraduría), fiscales (Contraloría), judiciales (Policía Nacional) y las listas de sanciones de **OFAC** y de la **ONU**. Procuraduría y Contraloría entregan el **certificado original** que expide la entidad (`pdf.tipo: \"oficial\"`), con su número o código de verificación. La Policía, OFAC y la ONU no expiden documento: para ellas el PDF es una **constancia de consulta** que emite PlacApi (`pdf.tipo: \"constancia\"`) y dice que no reemplaza un certificado de la entidad. Basta con el documento: el nombre para buscar en OFAC y ONU se toma del registro, y se busca también en variantes cortas (primer nombre y apellidos) para que no se escape alguien listado con menos nombres; si mandas `nombre`, se usa ese. `consultas` permite pedir solo algunas. **Cobro por consulta: 2 créditos con resultado y PDF, 1 con resultado sin PDF, 0 si falla o no aplica** — 10 créditos las cinco completas, y la respuesta declara el total en `cost`. Tarda lo que la consulta más lenta: la Procuraduría expide el certificado en unos 7 s con el registro sano y hasta 140 s en un bache. Costo: 10 créditos por consulta con datos.",
         "x-credits": 10,
         "security": [
           {
@@ -8215,7 +8447,7 @@
         "tags": [
           "Certificados en PDF"
         ],
-        "description": "El **certificado de la revisión técnico-mecánica y de emisiones contaminantes en PDF**, el **original** que expide el CDA y queda en el registro, con la placa y el documento del propietario. Es el documento de la **última revisión** del vehículo: llega con sus datos en `tecnoMecanica` (los mismos campos que en Consulta vehicular) y el archivo en `pdf`, de dos formas a la vez: `pdf.base64` dentro del JSON y `pdf.url`, un enlace de 72 horas. Los dos son los mismos bytes que entregó el registro, sin regenerar ni recomprimir; `pdf.sha256` permite comprobarlo. **2 créditos, y solo si llega el PDF.** Si el vehículo no tiene revisión registrada, o el registro no tiene el PDF de la última (pasa en una de cada quince, más o menos), la respuesta es 404 `certificado_no_disponible` y no cobra. Responde en unos 5 segundos. El SOAT, las pólizas de responsabilidad civil y la tarjeta de operación no tienen PDF en el registro: sus datos vienen en Consulta vehicular. Costo: 2 créditos por consulta con datos.",
+        "description": "El **certificado de la revisión técnico-mecánica y de emisiones contaminantes en PDF**, el **original** que expide el CDA (Centro de Diagnóstico Automotor) y queda en el RUNT, con la placa y el documento del propietario. Es el documento de la **última revisión** del vehículo: llega con sus datos en `tecnoMecanica` (los mismos campos que en Consulta vehicular) y el archivo en `pdf`, de dos formas a la vez: `pdf.base64` dentro del JSON y `pdf.url`, un enlace de 72 horas. Los dos son los mismos bytes que entregó el registro, sin regenerar ni recomprimir; `pdf.sha256` permite comprobarlo. **2 créditos, y solo si llega el PDF.** Si el vehículo no tiene revisión registrada, o el registro no tiene el PDF de la última (pasa en una de cada quince, más o menos), la respuesta es 404 `certificado_no_disponible` y no cobra. Responde en unos 5 segundos. El SOAT, las pólizas de responsabilidad civil y la tarjeta de operación no tienen PDF en el registro: sus datos vienen en Consulta vehicular. Costo: 2 créditos por consulta con datos.",
         "x-credits": 2,
         "security": [
           {
@@ -8337,7 +8569,7 @@
         "tags": [
           "Empresas y Estado"
         ],
-        "description": "Contratos de una persona o una empresa con el Estado colombiano, del SECOP II de Colombia Compra Eficiente. Se busca por `documento` (NIT o cédula) o por `nombre` del proveedor; el documento manda si llegan los dos. Devuelve un **resumen agregado sobre el histórico completo** —total de contratos, valor contratado, valor pagado, entidades distintas y conteo por estado— y una página de hasta 50 contratos con entidad, objeto, modalidad, valores y fechas. Es la respuesta a \"¿este proveedor ya le ha contratado al Estado, a quién y por cuánto?\", el dato que se pide en una debida diligencia. **Sin contratos también responde 200 con datos y cobra**: \"no ha contratado con el Estado\" es exactamente lo que se vino a comprobar. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
+        "description": "Contratos de una persona o una empresa con el Estado colombiano, del **SECOP II** (Sistema Electrónico de Contratación Pública) de Colombia Compra Eficiente. Se busca por `documento` (NIT o cédula, solo dígitos) o por `nombre` del proveedor; el documento manda si llegan los dos. Devuelve un **resumen agregado sobre el histórico completo** —total de contratos, valor contratado, valor pagado, entidades distintas y conteo por estado— y una página de hasta 50 contratos, del más reciente al más antiguo, con entidad, objeto, modalidad, valores, fechas y enlace al proceso. Es la respuesta a \"¿este proveedor ya le ha contratado al Estado, a quién y por cuánto?\", el dato que se pide en la debida diligencia de un proveedor (KYB). **Sin contratos también responde 200 con datos y cobra**: \"no ha contratado con el Estado\" es exactamente lo que se vino a comprobar. Caché de 1 día; un hit no cobra. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -8365,7 +8597,7 @@
                   "estado": {
                     "type": "string",
                     "example": "En ejecución",
-                    "description": "Filtra por el estado del contrato tal como lo publica la fuente: `En ejecución`, `Terminado`, `Cerrado`, `Cancelado`, `Modificado`. Sin este parámetro vienen todos."
+                    "description": "Filtra por el estado del contrato, el mismo texto que llega en `contratos[].estado`: `En ejecución`, `Terminado`, `Cerrado`, `Cancelado`, `Modificado`. No distingue mayúsculas de minúsculas (`terminado` y `Terminado` traen lo mismo); las tildes sí cuentan. Sin este parámetro vienen todos."
                   },
                   "offset": {
                     "type": "number",
@@ -8477,7 +8709,7 @@
         "tags": [
           "Empresas y Estado"
         ],
-        "description": "Procesos judiciales de la Consulta de Procesos Nacional Unificada de la Rama Judicial. Se busca por `radicado` (23 dígitos) o por `nombre` de una de las partes, indicando si es persona natural o jurídica. Devuelve despacho, departamento, fechas y las **partes procesales ya separadas por rol** (la fuente las entrega en un solo texto plano). Consultando por radicado agrega además el **detalle** (ponente, tipo y clase de proceso, ubicación del expediente) y las **últimas actuaciones con su anotación**, que es lo que responde \"en qué va el proceso\" y no solo \"existe\". `status` es siempre `info` cuando hay procesos, nunca `danger`: la lista incluye tutelas, casos cerrados y procesos donde la persona es la DEMANDANTE. Cuesta 1 crédito. Por nombre, cero procesos es un resultado válido y cobra; un radicado que no existe responde 404 y **no cobra**. Costo: 1 crédito por consulta con datos.",
+        "description": "Procesos judiciales de la **Rama Judicial de Colombia**, de su Consulta de Procesos Nacional Unificada. Se busca por `radicado` (23 dígitos) o por `nombre` de una de las partes, indicando si es persona natural o jurídica. Devuelve despacho, departamento, fechas y las **partes procesales ya separadas por rol** (la fuente las entrega en un solo texto plano). Consultando por radicado agrega además el **detalle** (ponente, tipo y clase de proceso, ubicación del expediente) y las **últimas actuaciones con su anotación**, que es lo que responde \"en qué va el proceso\" y no solo \"existe\". `status` es siempre `info` cuando hay procesos, nunca `danger`: la lista incluye tutelas, casos cerrados y procesos donde la persona es la DEMANDANTE. Cuesta 1 crédito. Por nombre, cero procesos es un resultado válido y cobra; un radicado que no existe responde 404 y **no cobra**; una búsqueda de más de mil procesos responde 400 `consulta_invalida` y tampoco cobra. Caché de 6 horas con datos y 1 hora sin ellos. Para buscar por despacho (ponente y clase de proceso), `/api/rama-juzgado`. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -8637,7 +8869,7 @@
         "operationId": "rama-juzgado",
         "summary": "Procesos judiciales por juzgado/ponente",
         "tags": [],
-        "description": "Procesos judiciales de la Rama por **ponente/juez + clase de proceso**, con código de despacho opcional. Es una extensión de `/api/rama-judicial` (que sigue consultando por radicado o nombre): usa `JuezClaseProceso`. Devuelve los procesos, su despacho/departamento y las partes separadas por rol; cero procesos es una respuesta válida (ese juzgado/clase no tiene publicaciones) y COBRA. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
+        "description": "Procesos judiciales de la **Rama Judicial de Colombia** filtrados por **ponente (juez o magistrado) y clase de proceso**, con código de despacho opcional para acotar: la vista de un despacho, no la de una persona. Complementa a `/api/rama-judicial`, que busca por radicado o por nombre de una parte, y sale de la misma Consulta de Procesos Nacional Unificada. Devuelve los procesos con despacho, departamento, fechas y las partes separadas por rol, 20 por página. Cero procesos es una respuesta válida (ese ponente y esa clase no tienen procesos publicados) y COBRA. Caché de 6 horas; un hit no cobra. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -8751,7 +8983,7 @@
         "operationId": "taxi-bogota-card",
         "summary": "Taxi de Bogotá por tarjeta de control",
         "tags": [],
-        "description": "Taxi de Bogotá por **tarjeta de control**. Devuelve la tarjeta, placa, empresa/NIT, número de tarjeta de operación y vencimientos de SOAT/RTM/TO. No publica nombre, documento, foto, sangre ni género del conductor. Una tarjeta inexistente se devuelve como `encontrado: false` (cobra). Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
+        "description": "Taxi de Bogotá por **tarjeta de control**: para plataformas de movilidad, aseguradoras y empresas de taxi que verifican que el taxi esté al día. Devuelve la tarjeta, placa, empresa/NIT, número de tarjeta de operación y vencimientos de SOAT/RTM/TO. No publica nombre, documento, foto, sangre ni género del conductor. Una tarjeta inexistente se devuelve como `encontrado: false` (cobra). Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -8849,7 +9081,7 @@
         "operationId": "taxi-bogota-plate",
         "summary": "Taxi de Bogotá por placa",
         "tags": [],
-        "description": "Taxi de Bogotá por **placa**. Devuelve los conductores/tarjetas de control asociados a la placa, con empresa/NIT y vencimientos. No publica nombre, documento, foto, sangre ni género. Una placa sin taxi responde 200 con `conductores: []` y `encontrado: false` (cobra). Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
+        "description": "Taxi de Bogotá por **placa**: dice si la placa es de un taxi de Bogotá y devuelve las tarjetas de control asociadas, con empresa/NIT, número de tarjeta de operación y vencimientos de SOAT/RTM/TO. No publica nombre, documento, foto, sangre ni género. Una placa sin taxi responde 200 con `conductores: []` y `encontrado: false` (cobra). Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -8949,7 +9181,7 @@
         "tags": [
           "Empresas y Estado"
         ],
-        "description": "Declaraciones de bienes y rentas y conflicto de interés (Ley 2013 de 2019) de servidores públicos y contratistas del Estado, del buscador ciudadano de la Función Pública. Se busca por `documento` o por `nombre`. Devuelve cada declaración con la entidad, el cargo, el motivo (ingreso, periódico o retiro), el número, la fecha de publicación y su estado, más un resumen con las entidades donde ha declarado. Responde \"¿esta persona de verdad trabaja o contrata con el Estado, dónde y desde cuándo?\". **No entrega el PDF de la declaración**: la descarga del portal sí valida captcha y no se puede automatizar; se devuelve `idDeclaracion` y `portalUrl` para bajarlo a mano. Cuesta 1 crédito, y \"no tiene declaraciones publicadas\" es una respuesta válida que cobra. Costo: 1 crédito por consulta con datos.",
+        "description": "Declaraciones de bienes y rentas y conflicto de interés (Ley 2013 de 2019) de servidores públicos y contratistas del Estado, publicadas por el Departamento Administrativo de la **Función Pública** (lo que se busca como \"SIGEP bienes y rentas\"). Se busca por `documento` o por `nombre`. Devuelve cada declaración con la entidad, el cargo, el motivo (ingreso, periódico o retiro), el número, la fecha de publicación y su estado, más un resumen con las entidades donde ha declarado. Responde \"¿esta persona de verdad trabaja o contrata con el Estado, dónde y desde cuándo?\", un insumo para revisar PEP y contratistas en una debida diligencia; no determina si alguien es PEP. **No entrega el contenido de la declaración** —ni el PDF ni los valores de bienes y rentas—: su descarga no se puede automatizar, así que cada declaración trae su `idDeclaracion` y la respuesta, `portalUrl`. Cuesta 1 crédito, y \"no tiene declaraciones publicadas\" es una respuesta válida que cobra. Caché de 1 día; un hit no cobra. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -9072,7 +9304,7 @@
         "tags": [
           "Empresas y Estado"
         ],
-        "description": "Empresas y comerciantes inscritos en las Cámaras de Comercio (el registro que el público consulta como \"RUES\"). Se busca por `documento` (NIT o cédula, vía exacta y recomendada) o por `nombre`. Devuelve razón social, matrícula, cámara, **estado de la matrícula**, tipo de sociedad, organización jurídica, códigos CIIU principal y secundario, fechas de matrícula, renovación, vigencia y cancelación, el último año renovado, si está inscrita como proponente y el **representante legal con su documento**. La búsqueda por `nombre` es de **texto completo**: \"EL OSO\" encuentra también \"INVERSIONES ALTAMIRA EL OSO\", y los resultados llegan por relevancia. `resumen.totalCoincidencias` es el conteo real en las dos vías. Cuesta 1 crédito, y cero coincidencias es un resultado válido que cobra. Costo: 1 crédito por consulta con datos.",
+        "description": "Empresas y comerciantes inscritos en las Cámaras de Comercio (Confecámaras): el registro mercantil que el público consulta como **RUES** (Registro Único Empresarial y Social). Es el primer paso de la verificación de una empresa (KYB): con el NIT y el documento del representante legal se encadenan estados financieros, SECOP, procesos judiciales y antecedentes. Se busca por `documento` (NIT o cédula, vía exacta y recomendada) o por `nombre`. Devuelve razón social, matrícula, cámara, **estado de la matrícula**, tipo de sociedad, organización jurídica, códigos CIIU principal y secundario, fechas de matrícula, renovación, vigencia y cancelación, el último año renovado, si está inscrita como proponente y el **representante legal con su documento**. La búsqueda por `nombre` es de **texto completo**: \"EL OSO\" encuentra también \"INVERSIONES ALTAMIRA EL OSO\", y los resultados llegan por relevancia. `resumen.totalCoincidencias` es el conteo real en las dos vías. Devuelve datos del registro, no el certificado de existencia y representación legal. Caché de 7 días; un hit no cobra. Cuesta 1 crédito, y cero coincidencias es un resultado válido que cobra. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -9207,7 +9439,7 @@
         "tags": [
           "Antecedentes de personas"
         ],
-        "description": "Nombre completo del titular de un documento de identidad. Devuelve el nombre ya partido en `partes`, para no tener que adivinar del lado del cliente dónde termina el nombre y empieza el apellido. Consulta DOS registros en cascada: primero el registro social del DNP —instantáneo, y de regalo trae `sexo`, `edad`, `municipio` y `departamento`—, y si la persona no figura ahí cae al certificado de la Procuraduría, que cubre a cualquiera con documento colombiano pero tarda más. `origen` dice cuál respondió, así se sabe por qué unos campos vienen vacíos. Es el primer paso de cualquier verificación: confirmar que el documento existe y a quién pertenece antes de gastar consultas en antecedentes o en el vehículo. **Un documento sin titular registrado responde 404 y NO cobra** — a diferencia de los antecedentes, donde \"no registra\" sí cobra: acá el producto es el nombre, y si no vino no se entregó nada. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
+        "description": "Nombre completo del titular de un documento de identidad colombiano (CC, CE, TI, RC, PA, NIT, PPT o PEP), del registro social del DNP o, si la persona no figura ahí, del certificado de la Procuraduría General de la Nación. Devuelve además ese nombre dividido en palabras en `partes`, en el orden nombres-apellidos del registro. Los dos registros van en cascada: primero el registro social del DNP —el más rápido, y de regalo trae `sexo`, `edad`, `municipio` y `departamento`—, y si la persona no figura ahí cae al certificado de la Procuraduría, que cubre a cualquiera con documento colombiano pero tarda más. `origen` dice cuál respondió, así se sabe por qué unos campos vienen vacíos. Es el primer paso de cualquier verificación: confirmar que el documento existe y a quién pertenece antes de gastar consultas en antecedentes o en el vehículo. **Un documento sin titular registrado responde 404 y NO cobra** — a diferencia de los antecedentes, donde \"no registra\" sí cobra: acá el producto es el nombre, y si no vino no se entregó nada. No devuelve dirección, teléfono, fotografía ni estado de vigencia de la cédula. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -9248,7 +9480,7 @@
                   "primerNombre": {
                     "type": "string",
                     "example": "JUAN",
-                    "description": "Primer nombre del titular. OPCIONAL: solo se usa si la consulta cae al certificado, donde ahorra un par de peticiones al resolver la pregunta de seguridad del portal. No cambia el resultado ni la caché."
+                    "description": "Primer nombre del titular. OPCIONAL: solo se usa si la consulta cae al certificado, donde puede agilizarla. No cambia el resultado ni la caché."
                   },
                   "refresh": {
                     "type": "boolean",
@@ -9852,7 +10084,7 @@
         "tags": [
           "Antecedentes de personas"
         ],
-        "description": "La afiliación en salud de una persona por documento, de la Base de Datos Única de Afiliados (BDUA) que administra la ADRES: la **EPS**, el **régimen** (contributivo o subsidiado), el **estado** (activo/retirado), el **tipo de afiliado** (cotizante, beneficiario, cabeza de familia) y las fechas de afiliación y finalización, junto con los datos básicos de la persona y su ciudad. Responde en segundos y no pide fecha de expedición del documento. `afiliaciones` trae el historial completo —una fila por traslado de EPS o cambio de régimen— y la fila ACTIVA es la afiliación vigente. Es la misma sección `salud` de `/api/ruaf` en versión puntual: aquella exige la fecha de expedición y cuesta 2 créditos con decenas de segundos de espera; esta responde \"¿qué EPS tiene hoy?\" por 1. ⚠️ La fuente enmascara la fecha de nacimiento (`**/**/**`), así que sale `null`. **Una persona no registrada en BDUA responde 404 y NO cobra.** Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
+        "description": "La afiliación en salud de una persona por documento, de la Base de Datos Única de Afiliados (BDUA) que administra la ADRES: la **EPS**, el **régimen** (contributivo o subsidiado), el **estado** (activo/retirado), el **tipo de afiliado** (cotizante, beneficiario, cabeza de familia) y las fechas de afiliación y finalización, junto con los datos básicos de la persona y su ciudad. Responde en segundos y no pide fecha de expedición del documento. `afiliaciones` trae el historial completo —una fila por traslado de EPS o cambio de régimen— y la fila ACTIVA es la afiliación vigente. Es la misma sección `salud` de `/api/ruaf` en versión puntual: aquella exige la fecha de expedición y cuesta 2 créditos con unos 10 segundos de espera; esta responde \"¿qué EPS tiene hoy?\" por 1. ⚠️ La fuente enmascara la fecha de nacimiento (`**/**/**`), así que sale `null`. **Una persona no registrada en BDUA responde 404 y NO cobra.** Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -9977,7 +10209,7 @@
         "tags": [
           "Antecedentes de personas"
         ],
-        "description": "La afiliación a riesgos laborales de una persona en la ARL SURA —la administradora más grande del país— por documento, sin fecha de expedición. Devuelve el veredicto `afiliado`, el estado de la afiliación, el nombre del afiliado y el `codigoValidacion` del certificado oficial (validable por un mes en arlsura.com.co). Responde en segundos. Es la sección `riesgosLaborales` de `/api/ruaf` en versión puntual para una ARL: aquella exige la fecha de expedición y cuesta 2 créditos con decenas de segundos de espera; esta responde \"¿está afiliado a ARL SURA?\" por 1. ⚠️ **No cubre las otras ARL** (Positiva, Colmena…): para saber EN CUÁL está una persona, la respuesta completa es `/api/ruaf`. Una persona no afiliada a ARL SURA responde 404 y NO cobra (no es una negativa completa: SURA es una de varias ARL). Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
+        "description": "La afiliación a riesgos laborales de una persona en la ARL SURA —la administradora más grande del país— por documento, sin fecha de expedición. Devuelve el veredicto `afiliado`, el estado de la afiliación, el nombre del afiliado, la `fechaCertificacion` y el `codigoValidacion` del certificado que expide la ARL (válido por un mes). Responde en segundos. Sirve para verificar la cobertura de un trabajador o contratista antes de iniciar un contrato o de dejarlo entrar a una obra. Es la sección `riesgosLaborales` de `/api/ruaf` en versión puntual para una ARL: aquella exige la fecha de expedición y cuesta 2 créditos con unos 10 segundos de espera; esta responde \"¿está afiliado a ARL SURA?\" por 1. ⚠️ **No cubre las otras ARL** (Positiva, Colmena…): para saber EN CUÁL está una persona, la respuesta completa es `/api/ruaf`. Una persona no afiliada a ARL SURA responde 404 y NO cobra (no es una negativa completa: SURA es una de varias ARL). Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -10082,7 +10314,7 @@
         "operationId": "telefono",
         "summary": "Fecha de creación probable de una línea móvil",
         "tags": [],
-        "description": "La fecha probable de creación de una línea móvil colombiana. Responde en segundos, por número, sin documento ni titular. ⚠️ Es una fecha PROBABLE y una cota inferior: la línea existía en esa fecha o antes, y puede ser bastante más antigua. ⚠️ No todas las líneas tienen fecha: cuando no hay ninguna, `fechaCreacionProbable` llega en `null` y la consulta cobra igual —es una respuesta válida—. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
+        "description": "La fecha probable de creación de una línea móvil colombiana, por número de 9 a 11 dígitos, sin documento ni titular. Responde en segundos con dos campos: el número y `fechaCreacionProbable`. ⚠️ Es una fecha PROBABLE y una cota inferior: la línea existía en esa fecha o antes, y puede ser bastante más antigua. Por eso sirve para acreditar una antigüedad mínima —una fecha de hace años prueba que la línea existe al menos desde entonces—, pero una fecha reciente no prueba que la línea sea nueva. ⚠️ No todas las líneas tienen fecha: entonces `fechaCreacionProbable` llega en `null` y la consulta cobra igual —es una respuesta válida—. No devuelve el titular ni otros datos de la persona. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -10165,7 +10397,7 @@
         "operationId": "correo",
         "summary": "Fecha de creación probable de un correo",
         "tags": [],
-        "description": "La fecha probable de creación de un correo. Responde por email, sin documento ni titular. ⚠️ Es una fecha PROBABLE y una cota inferior: el correo existía en esa fecha o antes, y puede ser bastante más antiguo. ⚠️ No todos los correos tienen fecha: cuando no hay ninguna, `fechaCreacionProbable` llega en `null` y la consulta cobra igual —es una respuesta válida—. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
+        "description": "La fecha probable de creación de un correo electrónico, por la dirección de email, sin documento ni titular. Responde con dos campos: el correo y `fechaCreacionProbable`. ⚠️ Es una fecha PROBABLE y una cota inferior: el correo existía en esa fecha o antes, y puede ser bastante más antiguo. Por eso sirve para acreditar una antigüedad mínima en un registro —una fecha de hace años prueba que el correo existe al menos desde entonces—, pero `null` no prueba que el correo sea nuevo. ⚠️ No todos los correos tienen fecha: cuando no hay ninguna, `fechaCreacionProbable` llega en `null` y la consulta cobra igual —es una respuesta válida—. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -10388,7 +10620,7 @@
         "tags": [
           "Antecedentes de personas"
         ],
-        "description": "La situación militar de una persona por cédula o tarjeta de identidad: si el registro de reclutamiento la tiene inscrita, el estado de su tarjeta militar (`estado`, tal cual lo escribe el certificado: «INSCRIPCIÓN», «CITADO - 2DO EXAMEN», una situación definida…), `definida` (true cuando el registro reporta la situación como definida, es decir, tarjeta expedida; false si sigue en trámite; null si el estado no se reconoce o no es concluyente, p. ej. «EXENTO»), el nombre del titular y la fecha del certificado. Responde en ~1 s. Si la persona está registrada con el OTRO tipo (la mandaste por CC y figura con TI, o al revés), se responde ese registro: `tipoDocumento` trae el tipo real y `tipoDocumentoConsultado` el que mandaste. Un documento que el registro no tiene con ninguno de los dos tipos responde 200 con `inscrito: false` y COBRA: es el hallazgo que se viene a buscar, pero no prueba que la situación esté sin definir (las mujeres no están obligadas a inscribirse). ⚠️ Solo `CC` y `TI`: es el universo del registro. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
+        "description": "La situación militar de una persona por cédula o tarjeta de identidad, según el registro del Comando de Reclutamiento y Control Reservas del Ejército Nacional: si está inscrita, si su situación está definida y el nombre del titular. No hace falta el número de la libreta militar. La respuesta trae `inscrito`, el estado de la tarjeta militar (`estado`, tal cual lo escribe el certificado: «INSCRIPCIÓN», «CITADO - 2DO EXAMEN», una situación definida…), `definida` (true cuando el registro reporta la situación como definida, es decir, tarjeta expedida; false si sigue en trámite; null si el estado no se reconoce o no es concluyente, p. ej. «EXENTO»), el nombre del titular y la fecha del certificado. Responde en ~1 s. Si la persona está registrada con el OTRO tipo (la mandaste por CC y figura con TI, o al revés), se responde ese registro: `tipoDocumento` trae el tipo real y `tipoDocumentoConsultado` el que mandaste. Un documento que el registro no tiene con ninguno de los dos tipos responde 200 con `inscrito: false` y COBRA: es el hallazgo que se viene a buscar, pero no prueba que la situación esté sin definir (las mujeres no están obligadas a inscribirse). ⚠️ Solo `CC` y `TI`: es el universo del registro. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -10488,7 +10720,7 @@
         "tags": [
           "Antecedentes de personas"
         ],
-        "description": "Si una persona está inscrita como contador público, por documento: número de tarjeta profesional, nombre y estado de la inscripción (`estado`, p. ej. «ACTIVO»; `vigente` es el estado INFORMATIVO de la inscripción, true/false cuando el estado lo dice, null si no se reconoce, y no equivale al certificado de vigencia). Responde en ~1 s. El estado es el que publica el registro de forma informativa: la habilitación formal se acredita con el certificado de vigencia, que no se expide aquí. Un documento sin inscripción responde 200 con `inscrito: false` y COBRA. ⚠️ Solo `CC`, `CE` y `PPT`. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
+        "description": "Si una persona está inscrita como contador público ante la Junta Central de Contadores (JCC), por documento: número de tarjeta profesional, nombre y estado de la inscripción (`estado`, p. ej. «ACTIVO»; `vigente` es el estado INFORMATIVO de la inscripción, true/false cuando el estado lo dice, null si no se reconoce, y no equivale al certificado de vigencia). Responde en ~1 s. El estado es el que publica el registro de forma informativa: la habilitación formal se acredita con el certificado de vigencia, que no se expide aquí. Un documento sin inscripción responde 200 con `inscrito: false` y COBRA. Sirve para verificar a un revisor fiscal, a un contador externo o al firmante de unos estados financieros. ⚠️ Solo `CC`, `CE` y `PPT`. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -10593,7 +10825,7 @@
         "tags": [
           "Antecedentes de personas"
         ],
-        "description": "Si una persona está inscrita como abogado, por documento: número de tarjeta profesional, fecha de inscripción, estado (`estado`, p. ej. «VIGENTE»; `vigente` true/false cuando el estado lo dice, null si no se reconoce o si el certificado trae observaciones) y el número y código de verificación del certificado de vigencia que se expide en la consulta (también en el negativo, que deja constancia de cuándo se verificó). Responde en ~7 s y se guarda 7 días en caché, también el negativo. Un documento sin inscripción responde 200 con `inscrito: false` y COBRA. ⚠️ Solo `CC`, `CE` y `PPT`, hasta 10 dígitos. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
+        "description": "Si una persona está inscrita como abogado en el Registro Nacional de Abogados (SIRNA) de la Rama Judicial, por documento: número de tarjeta profesional, fecha de inscripción, estado (`estado`, p. ej. «VIGENTE»; `vigente` true/false cuando el estado lo dice, null si no se reconoce o si el certificado trae observaciones) y el número y código de verificación del certificado de vigencia que se expide en la consulta (también en el negativo, que deja constancia de cuándo se verificó). Responde en ~7 s y se guarda 7 días en caché, también el negativo. Un documento sin inscripción responde 200 con `inscrito: false` y COBRA. ⚠️ Solo `CC`, `CE` y `PPT`, hasta 10 dígitos. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -10701,7 +10933,7 @@
         "tags": [
           "Antecedentes de personas"
         ],
-        "description": "Si una persona tiene matrícula profesional en el registro general de ingeniería y sus profesiones auxiliares y afines, por documento: número de matrícula, profesión, fecha de la resolución y estado (`estado`, p. ej. «VIGENTE»; `vigente` true/false cuando el estado lo dice, null si no se reconoce). Con varias matrículas, `profesionDetalle` las lista todas y el número, estado y fecha son de la primera. Responde en ~1 s. Un documento sin matrículas responde 200 con `inscrito: false` y COBRA. ⚠️ Las ingenierías con consejo profesional propio (eléctrica, mecánica y afines, química, de petróleos…) no aparecen en este registro: un `inscrito: false` no prueba que la persona carezca de matrícula. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
+        "description": "Si una persona tiene matrícula profesional ante el Consejo Profesional Nacional de Ingeniería (COPNIA) —el registro general de ingeniería y sus profesiones auxiliares y afines—, por documento: número de matrícula, profesión, fecha de la resolución y estado (`estado`, p. ej. «VIGENTE»; `vigente` true/false cuando el estado lo dice, null si no se reconoce). Con varias matrículas, `profesionDetalle` las lista todas y el número, estado y fecha son de la primera. Responde en ~1 s. Un documento sin matrículas responde 200 con `inscrito: false` y COBRA. ⚠️ Las ingenierías con consejo profesional propio (eléctrica, mecánica y afines, química, de petróleos…) no aparecen en este registro: un `inscrito: false` no prueba que la persona carezca de matrícula. Para verificar por el número de matrícula, sin la cédula, está `/api/copnia-matricula`. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -10807,7 +11039,7 @@
         "operationId": "copnia-matricula",
         "summary": "Matrícula profesional de ingeniero (por matrícula)",
         "tags": [],
-        "description": "Consulta una matrícula profesional de ingeniería por su NÚMERO de matrícula en COPNIA (el modo `SearchWithCode=2` del mismo registro que usa `/api/tarjeta-profesional-ingeniero`, que consulta por documento). Devuelve si la matrícula figura, su estado (`estado`, p. ej. «VIGENTE» o «SUSPENDIDA»; `vigente` true/false cuando el estado lo dice, null si no se reconoce), el nombre del titular, la profesión, el tipo de matrícula, la fecha de la resolución nacional y su número. **No publica la cédula**: el cliente no la aportó y no hace falta para verificar la matrícula. Una matrícula que no figura responde 200 con `inscrito: false` y COBRA. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
+        "description": "Consulta una matrícula profesional de ingeniería por su NÚMERO de matrícula en el Consejo Profesional Nacional de Ingeniería (COPNIA): el mismo registro que usa `/api/tarjeta-profesional-ingeniero`, que consulta por documento. Sirve cuando se tiene el número que trae una propuesta, un plano o una hoja de vida. Devuelve si la matrícula figura, su estado (`estado`, p. ej. «VIGENTE» o «SUSPENDIDA»; `vigente` true/false cuando el estado lo dice, null si no se reconoce), el nombre del titular, la profesión, el tipo de matrícula, la fecha de la resolución nacional y su número. **No publica la cédula**: el cliente no la aportó y no hace falta para verificar la matrícula. Una matrícula que no figura responde 200 con `inscrito: false` y COBRA. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -10897,7 +11129,7 @@
         "operationId": "sena-certificados",
         "summary": "Certificados de formación (SENA)",
         "tags": [],
-        "description": "Certificados de formación del SENA por documento o por el número de registro que aparece en el certificado. Devuelve el registro completo, título, tipo, programa, fecha de certificación y fecha de firma. **No publica el enlace de descarga**: el enlace del certificado vence en 10 minutos. «No se encontraron certificados» responde 200 con `encontrado: false` y COBRA: es el hallazgo. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
+        "description": "Certificados de formación del SENA (Servicio Nacional de Aprendizaje) por documento o por el número de registro que aparece en el certificado. Devuelve, por cada certificado, el registro completo, título, tipo, programa, fecha de certificación y fecha de firma. Sirve para verificar la formación del SENA que declara un candidato antes de contratarlo. **No publica el enlace de descarga**: el enlace del certificado vence en 10 minutos. «No se encontraron certificados» responde 200 con `encontrado: false` y COBRA: es el hallazgo. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -11021,7 +11253,7 @@
         "tags": [
           "Empresas y Estado"
         ],
-        "description": "Registros sanitarios del INVIMA —medicamentos, alimentos y bebidas, cosméticos, productos de aseo y dispositivos médicos— por número de registro (incluidas notificaciones NSO y permisos), por expediente o por texto libre (producto o titular). Devuelve producto, titular, estado del registro («Vigente», «Vencido», «En tramite renov»…), fechas de expedición y vencimiento, categoría, grupo y, en dispositivos, marca y clase de riesgo. Páginas de 20 con `offset`. En una búsqueda por texto muy amplia la lista es una MUESTRA ordenada por número de registro (no por relevancia), `paginacion.truncado` llega en true y `total` es una cota inferior: para una lista exacta, buscar por `registro` o acotar con `categoria`; un `offset` más allá de lo que la muestra alcanza responde 400. Cero resultados responde 200 con `resultados: []` y COBRA: es el hallazgo («ese producto no tiene registro»). Responde en ~1 s. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
+        "description": "Registros sanitarios del **INVIMA** (Instituto Nacional de Vigilancia de Medicamentos y Alimentos) —medicamentos, alimentos y bebidas, cosméticos, productos de aseo y dispositivos médicos— por número de registro (incluidas notificaciones NSO y permisos), por expediente o por texto libre (producto o titular). Devuelve producto, titular, estado del registro («Vigente», «Vencido», «En tramite renov»…), fechas de expedición y vencimiento, categoría, grupo y, en dispositivos, marca y clase de riesgo. Páginas de 20 con `offset`. En una búsqueda por texto muy amplia la lista es una MUESTRA ordenada por número de registro (no por relevancia), `paginacion.truncado` llega en true y `total` es una cota inferior: para una lista exacta, buscar por `registro` o acotar con `categoria`; un `offset` más allá de lo que la muestra alcanza responde 400. Cero resultados responde 200 con `resultados: []` y COBRA: es el hallazgo («ese producto no tiene registro»). No informa alertas sanitarias ni retiros de lotes. Responde en ~1 s; caché de 1 día, y un hit no cobra. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -11149,7 +11381,7 @@
         "tags": [
           "Empresas y Estado"
         ],
-        "description": "Los estados financieros que una sociedad reportó a la Superintendencia de Sociedades, por NIT (con o sin dígito de verificación): en sus 5 cortes más recientes, un `resumen` con activos, pasivos, patrimonio, ingresos de actividades ordinarias y ganancia (pérdida) del periodo, y el detalle de cada concepto del estado de situación financiera y del estado de resultados. ⚠️ Las cifras están en MILES de pesos (`unidad: \"miles\"`). Puede haber cortes intermedios (30-jun) además de los anuales; con `anio` se filtran, y si la sociedad reporta pero no ese año responde `reporta: true`, `cortes: []` y `sinInformeEnElAnio: true`. Solo reportan las sociedades vigiladas por esa Superintendencia: una que no reporta (las vigiladas por la Superfinanciera, las ESAL, las personas naturales…) responde 200 con `reporta: false` y COBRA. No reportar no significa que la empresa no exista: para eso, `/api/rues`. Responde en ~1 s. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
+        "description": "Los estados financieros que una sociedad reportó a la **Superintendencia de Sociedades** (Supersociedades), por NIT (con o sin dígito de verificación): en sus 5 cortes más recientes, un `resumen` con activos, pasivos, patrimonio, ingresos de actividades ordinarias y ganancia (pérdida) del periodo, y el detalle de cada concepto del estado de situación financiera y del estado de resultados. ⚠️ Las cifras están en MILES de pesos (`unidad: \"miles\"`). Puede haber cortes intermedios (30-jun) además de los anuales; con `anio` se filtran, y si la sociedad reporta pero no ese año responde `reporta: true`, `cortes: []` y `sinInformeEnElAnio: true`. Solo reportan las sociedades vigiladas por esa Superintendencia: una que no reporta (las vigiladas por la Superfinanciera, las ESAL, las personas naturales…) responde 200 con `reporta: false` y COBRA. No reportar no significa que la empresa no exista: para eso, `/api/rues`. Es el segundo paso de la verificación de una empresa (KYB) y del estudio de crédito, después del registro mercantil. Trae los conceptos de los estados, no las notas ni los anexos. Responde en ~1 s; caché de 7 días, y un hit no cobra. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
