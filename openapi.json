@@ -3,7 +3,7 @@
   "info": {
     "title": "PlacApi API",
     "version": "1.0.0",
-    "description": "API REST sobre registros oficiales de Colombia, con dos familias de consultas. Vehicular POR PLACA: RUNT, SOAT, tecnomecánica, multas del SIMIT, antecedentes del vehículo, impuestos, avalúo FASECOLDA y pico y placa. De personas POR NÚMERO DE DOCUMENTO, sin placa: nombre por cédula, licencias de conducción, comparendos, puesto de votación del censo electoral de la Registraduría, Sisbén y Registro Universal de Ingresos, afiliaciones a seguridad social del RUAF, registro mercantil del RUES, contratación estatal del SECOP II, procesos judiciales, bienes y rentas, y antecedentes disciplinarios, fiscales y judiciales. Con la misma API key cubre además Perú, México, Chile y Brasil: Perú (8): Identidad Perú (DNI/CE), Empresa Perú (SUNARP), Empresa Perú por RUC (SUNAT), Vehículo Perú, Revisión técnica Perú, SOAT Perú, Papeletas Perú, Licencia Perú; México (6): Identidad México (CURP), Cédula profesional México (SEP), Validación INE México (Finanzas CDMX), Multas México (CDMX), Verificación México (CDMX), Licencia México (CDMX, GRO, MIC, PUE y BCN); Chile (9): Contribuyente Chile (RUT), Registro Nacional de Transporte (Chile), Consulta vehicular Chile, Revisión técnica Chile, SOAP Chile, Multas Chile, Encargo por robo Chile, Recalls Chile, Tasación y permiso de circulación Chile; Brasil (1): Identidad Brasil (CPF). PlacApi no es una entidad oficial del Gobierno colombiano.",
+    "description": "API REST sobre registros oficiales de Colombia, con dos familias de consultas. Vehicular POR PLACA: RUNT, SOAT, tecnomecánica, multas del SIMIT, antecedentes del vehículo, impuestos, avalúo FASECOLDA y pico y placa. De personas POR NÚMERO DE DOCUMENTO, sin placa: nombre por cédula, licencias de conducción, comparendos, puesto de votación del censo electoral de la Registraduría, Sisbén y Registro Universal de Ingresos, afiliaciones a seguridad social del RUAF, registro mercantil del RUES, contratación estatal del SECOP II, procesos judiciales, bienes y rentas, y antecedentes disciplinarios, fiscales y judiciales. Con la misma API key cubre además Perú, México, Chile, Brasil y Ecuador: Perú (8): Identidad Perú (DNI/CE), Empresa Perú (SUNARP), Empresa Perú por RUC (SUNAT), Vehículo Perú, Revisión técnica Perú, SOAT Perú, Papeletas Perú, Licencia Perú; México (6): Identidad México (CURP), Cédula profesional México (SEP), Validación INE México (Finanzas CDMX), Multas México (CDMX), Verificación México (CDMX), Licencia México (CDMX, GRO, MIC, PUE y BCN); Chile (9): Contribuyente Chile (RUT), Registro Nacional de Transporte (Chile), Consulta vehicular Chile, Revisión técnica Chile, SOAP Chile, Multas Chile, Encargo por robo Chile, Recalls Chile, Tasación y permiso de circulación Chile; Brasil (1): Identidad Brasil (CPF); Ecuador (2): Consulta vehicular Ecuador, Multas Ecuador. PlacApi no es una entidad oficial del Gobierno colombiano.",
     "termsOfService": "https://placapi.com/terminos",
     "contact": {
       "name": "Soporte PlacApi",
@@ -77,6 +77,10 @@
     {
       "name": "Vehículo Chile (Registro Civil, MTT, Juzgados de Policía Local)",
       "description": "Documentos, deudas, alertas y valor de un vehículo chileno por patente: revisión técnica, SOAP, multas de tránsito, encargo por robo, recalls y tasación con permiso de circulación."
+    },
+    {
+      "name": "Vehículo Ecuador (tránsito, SRI, CTE, ATM)",
+      "description": "Ficha de un vehículo ecuatoriano por placa, con matrícula, revisión técnica, SPPAT y valores pendientes, y multas por placa, cédula o RUC."
     },
     {
       "name": "Licencias de conducción Perú (MTC)",
@@ -7039,6 +7043,314 @@
         }
       }
     },
+    "/vehiculo-ec": {
+      "post": {
+        "operationId": "vehiculo-ec",
+        "summary": "Consulta vehicular Ecuador",
+        "tags": [
+          "Vehículo Ecuador (tránsito, SRI, CTE, ATM)"
+        ],
+        "description": "Ficha de un vehículo ecuatoriano por placa, con el **mismo contrato de trece campos** que Perú y Chile, desde dos registros oficiales: el de tránsito y el del Servicio de Rentas Internas (SRI). Devuelve VIN, marca, línea, año, clase, tipo, color, carrocería y si es de servicio público, más lo propio de Ecuador: número de motor, la matrícula y la última revisión técnica con sus fechas, y los valores pendientes en dólares. **En Ecuador no existe el SOAT**: lo reemplazó la SPPAT, una tasa que se paga con la matrícula, y `sppat.pendiente` dice si se debe y desde qué año. `sppat` y `valoresPendientes` llegan en `null` —no en cero— si ese registro no respondió. `revisionTecnica.hasta` llega en `null` cuando el registro no publica el vencimiento. Si el registro de tránsito no entrega la ficha, la respuesta sale con `parcial: true` y solo marca, línea, año, país y deudas. Los cuatro campos que Ecuador no publica quedan en `cobertura.noPublicados`. Una placa que no está en ninguno de los dos registros responde 404 `no_encontrado` y no cobra. No incluye datos del propietario. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
+        "x-credits": 1,
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "placa"
+                ],
+                "properties": {
+                  "placa": {
+                    "type": "string",
+                    "example": "AAA0000",
+                    "description": "Placa ecuatoriana de carro (`ABC1234`) o de moto (`AB123C`). Las placas viejas de tres números (`ABC123`) se completan solas a `ABC0123`. Se aceptan guiones."
+                  },
+                  "refresh": {
+                    "type": "boolean",
+                    "example": false,
+                    "description": "Ignora la caché y vuelve a consultar la fuente oficial. Ojo: una consulta refrescada con datos siempre cobra (el hit de caché no)."
+                  }
+                }
+              },
+              "example": {
+                "placa": "AAA0000"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Consulta ejecutada. Cada fuente reporta su propio status (ok, empty, error).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "source": "vehiculo",
+                  "status": "ok",
+                  "data": {
+                    "pais": "EC",
+                    "placa": "AAA0000",
+                    "clase": "AUTOMOVIL",
+                    "tipo": "SEDAN",
+                    "carroceria": "METALICA",
+                    "marca": "CHEVROLET",
+                    "linea": "AVEO FAMILY 1.5L TM STD",
+                    "capacidadPasajeros": null,
+                    "capacidadCargaKg": null,
+                    "color": "ROJO",
+                    "modelo": 2011,
+                    "servicioPublico": false,
+                    "vin": "8LAXX00X0X0000000",
+                    "combustible": null,
+                    "cilindraje": null,
+                    "numeroMotor": "X00X00000000",
+                    "placaAnterior": null,
+                    "paisFabricacion": "ECUADOR",
+                    "servicio": "USO PARTICULAR",
+                    "matricula": {
+                      "desde": "2024-05-16",
+                      "hasta": "2029-05-31",
+                      "vigente": true
+                    },
+                    "revisionTecnica": {
+                      "anio": 2024,
+                      "desde": "2024-05-16",
+                      "hasta": "2025-05-31",
+                      "vigente": false
+                    },
+                    "sppat": {
+                      "pendiente": true,
+                      "anioDesde": 2025,
+                      "anioHasta": 2026,
+                      "valor": 53.48
+                    },
+                    "valoresPendientes": {
+                      "total": 150.48,
+                      "moneda": "USD",
+                      "rubros": [
+                        {
+                          "concepto": "TASA SPPAT",
+                          "entidad": "SPPAT",
+                          "anioDesde": 2025,
+                          "anioHasta": 2026,
+                          "valor": 53.48
+                        },
+                        {
+                          "concepto": "TASAS ANT",
+                          "entidad": "ANT",
+                          "anioDesde": 2025,
+                          "anioHasta": 2026,
+                          "valor": 97
+                        }
+                      ]
+                    },
+                    "ultimoAnioPagado": 2024,
+                    "parcial": false
+                  },
+                  "cobertura": {
+                    "disponibles": [
+                      "clase",
+                      "tipo",
+                      "carroceria",
+                      "marca",
+                      "linea",
+                      "color",
+                      "modelo",
+                      "servicioPublico",
+                      "vin"
+                    ],
+                    "noPublicados": [
+                      "capacidadPasajeros",
+                      "capacidadCargaKg",
+                      "combustible",
+                      "cilindraje"
+                    ]
+                  },
+                  "portalUrl": "https://srienlinea.sri.gob.ec/sri-en-linea/SriVehiculosWeb/ConsultaValoresPagarVehiculo/Consultas/consultaRubros",
+                  "mode": "live",
+                  "fetchedAt": "2026-07-24T15:04:05.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Cuerpo inválido: placa o documento con formato incorrecto (code: bad_request)."
+          },
+          "401": {
+            "description": "No autenticado o API key inválida (code: unauthorized)."
+          },
+          "402": {
+            "description": "Sin créditos suficientes (code: no_credits). No se cobró nada. El body trae costo (créditos que pide la consulta), saldo (los que tiene la cuenta), comprar (URL para recargar) y desde (el paquete mínimo con su precio). Si la clave tiene un tope de consumo fijado por el dueño de la cuenta y no le alcanza, el code es key_limit_reached y el body trae costo, tope y restante."
+          },
+          "404": {
+            "description": "La fuente oficial respondió y no hay datos para la consulta. No reintentar: el resultado sería el mismo. code: propietario_no_coincide (el documento no es de un propietario activo del vehículo), vehiculo_no_registrado (el vehículo no tiene información registrada) o consulta_sin_resultado. Cada uno de esos códigos trae 10 consultas sin resultado gratis por mes y cuenta, con cuotas independientes; a partir de la 11 de ese código cobra como una consulta normal. Repetir una que ya salió sin resultado no cobra durante 24 horas (se responde de caché con fromCache: true). El body trae charged (si esta consulta cobró) y freeNoResultsLeft (cuántas gratis quedan en el mes para ESE código)."
+          },
+          "429": {
+            "description": "Rate limit excedido: 1000 consultas/minuto por API key (code: rate_limited). Respeta Retry-After."
+          },
+          "500": {
+            "description": "Error interno (code: internal_error)."
+          },
+          "502": {
+            "description": "La fuente oficial no respondió a tiempo (code: source_error). Reintentar más tarde. No se cobra crédito."
+          }
+        }
+      }
+    },
+    "/multas-ec": {
+      "post": {
+        "operationId": "multas-ec",
+        "summary": "Multas Ecuador",
+        "tags": [
+          "Vehículo Ecuador (tránsito, SRI, CTE, ATM)"
+        ],
+        "description": "Multas de tránsito de Ecuador por **placa**, **cédula** o **RUC**, unidas de dos registros: la Comisión de Tránsito del Ecuador (`origen: \"cte\"`) y la Autoridad de Tránsito Municipal de Guayaquil (`origen: \"guayaquil\"`). Las dos entidades no comparten información: una placa puede estar limpia en una y deber en la otra. Cada multa trae número, placa, fecha, artículo, descripción, puntos, valor original, `estado` (`PENDIENTE`, `COACTIVA`, `CONVENIO`, `IMPUGNADA`, `PAGADA`, `ANULADA` u `OTRO`) y `saldo`, que es lo que se debe hoy en dólares con recargos y cobranza; `saldo` llega en `null` donde el registro no lo dice, como en un convenio de pago. `pendientes` y `montoPendiente` suman solo `PENDIENTE` y `COACTIVA`. Una multa reemitida aparece dos veces con el mismo número: la anterior como `ANULADA` y la vigente. El bloque `cobertura` dice cómo respondió cada registro (`ok`, `sin_datos`, `error`) y `noIncluye` enumera las ciudades que no están: **una respuesta sin multas no es un paz y salvo nacional**. Si un registro no respondió, el otro se entrega igual, el `status` nunca es `ok`, cobra y no se guarda en caché. Si ninguno conoce la placa o el documento responde 404 `no_encontrado` y no cobra. No incluye datos del propietario. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
+        "x-credits": 1,
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [],
+                "properties": {
+                  "placa": {
+                    "type": "string",
+                    "example": "AAA0000",
+                    "description": "Placa ecuatoriana de carro (`ABC1234`) o de moto (`AB123C`). Las de tres números (`ABC123`) se completan a `ABC0123`. Se requiere `placa` o `documento`, uno de los dos."
+                  },
+                  "documento": {
+                    "type": "string",
+                    "example": "0900000000",
+                    "description": "Cédula de 10 dígitos o RUC de 13. Alias: `cedula`, `ruc`. Si llega sin el cero inicial (9 o 12 dígitos) se completa solo."
+                  },
+                  "refresh": {
+                    "type": "boolean",
+                    "example": false,
+                    "description": "Ignora la caché y vuelve a consultar la fuente oficial. Ojo: una consulta refrescada con datos siempre cobra (el hit de caché no)."
+                  }
+                }
+              },
+              "example": {
+                "placa": "AAA0000"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Consulta ejecutada. Cada fuente reporta su propio status (ok, empty, error).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "source": "multas",
+                  "status": "warn",
+                  "data": {
+                    "pais": "EC",
+                    "placa": "AAA0000",
+                    "documento": null,
+                    "total": 3,
+                    "pendientes": 2,
+                    "montoPendiente": 338.7,
+                    "moneda": "USD",
+                    "enConvenio": 0,
+                    "multas": [
+                      {
+                        "origen": "guayaquil",
+                        "numero": "SGREP_2025_00000000",
+                        "placa": "AAA0000",
+                        "fecha": "2025-10-29",
+                        "fechaLimite": "2025-11-11",
+                        "articulo": "ORDENANZA: ART:5 GAC:17",
+                        "descripcion": "INVASIÓN CARRIL DE USO EXCLUSIVO DE LA METROVIA",
+                        "puntos": 0,
+                        "valor": 235,
+                        "saldo": 243.21,
+                        "estado": "PENDIENTE",
+                        "entidad": "AUTORIDAD DE TRÁNSITO MUNICIPAL DE GUAYAQUIL"
+                      },
+                      {
+                        "origen": "cte",
+                        "numero": "CTE000000000001",
+                        "placa": "AAA0000",
+                        "fecha": "2015-03-27",
+                        "fechaLimite": "2015-04-18",
+                        "articulo": "Articulo 392 - Numeral 6",
+                        "descripcion": "CONDUCTOR QUE NO UTILIZA EL CINTURON DE SEGURIDAD",
+                        "puntos": 0,
+                        "valor": 35.4,
+                        "saldo": 95.49,
+                        "estado": "PENDIENTE",
+                        "entidad": "COMISIÓN DE TRÁNSITO DEL ECUADOR"
+                      },
+                      {
+                        "origen": "cte",
+                        "numero": "CTE000000000002",
+                        "placa": "AAA0000",
+                        "fecha": "2014-01-11",
+                        "fechaLimite": "2014-02-11",
+                        "articulo": "Articulo 391 - Numeral 5",
+                        "descripcion": "ESTACIONAR VEHÍCULO EN SITIO PROHIBIDO",
+                        "puntos": 0,
+                        "valor": 35.4,
+                        "saldo": 0,
+                        "estado": "PAGADA",
+                        "entidad": "COMISIÓN DE TRÁNSITO DEL ECUADOR"
+                      }
+                    ],
+                    "cobertura": {
+                      "cte": "ok",
+                      "guayaquil": "ok",
+                      "noIncluye": [
+                        "Quito (AMT)",
+                        "Cuenca (EMOV)",
+                        "los demás municipios con tránsito propio"
+                      ]
+                    }
+                  },
+                  "portalUrl": "https://servicios.axiscloud.ec/AutoServicio/inicio.jsp?ps_empresa=16&ps_accion=P55",
+                  "mode": "live",
+                  "fetchedAt": "2026-07-24T15:04:05.000Z",
+                  "cost": 1
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Cuerpo inválido: placa o documento con formato incorrecto (code: bad_request)."
+          },
+          "401": {
+            "description": "No autenticado o API key inválida (code: unauthorized)."
+          },
+          "402": {
+            "description": "Sin créditos suficientes (code: no_credits). No se cobró nada. El body trae costo (créditos que pide la consulta), saldo (los que tiene la cuenta), comprar (URL para recargar) y desde (el paquete mínimo con su precio). Si la clave tiene un tope de consumo fijado por el dueño de la cuenta y no le alcanza, el code es key_limit_reached y el body trae costo, tope y restante."
+          },
+          "404": {
+            "description": "La fuente oficial respondió y no hay datos para la consulta. No reintentar: el resultado sería el mismo. code: propietario_no_coincide (el documento no es de un propietario activo del vehículo), vehiculo_no_registrado (el vehículo no tiene información registrada) o consulta_sin_resultado. Cada uno de esos códigos trae 10 consultas sin resultado gratis por mes y cuenta, con cuotas independientes; a partir de la 11 de ese código cobra como una consulta normal. Repetir una que ya salió sin resultado no cobra durante 24 horas (se responde de caché con fromCache: true). El body trae charged (si esta consulta cobró) y freeNoResultsLeft (cuántas gratis quedan en el mes para ESE código)."
+          },
+          "429": {
+            "description": "Rate limit excedido: 1000 consultas/minuto por API key (code: rate_limited). Respeta Retry-After."
+          },
+          "500": {
+            "description": "Error interno (code: internal_error)."
+          },
+          "502": {
+            "description": "La fuente oficial no respondió a tiempo (code: source_error). Reintentar más tarde. No se cobra crédito."
+          }
+        }
+      }
+    },
     "/soat-pe": {
       "post": {
         "operationId": "soat-pe",
@@ -10125,7 +10437,7 @@
                   "docNumber": {
                     "type": "string",
                     "example": "1020304050",
-                    "description": "Número de documento: de 1 a 14 dígitos, o de 8 a 10 caracteres alfanuméricos para pasaportes y permisos (es la forma que acepta el registro). Alias aceptados: `doc`, `documento`."
+                    "description": "Número de documento: de 1 a 14 dígitos, o de 8 a 10 caracteres alfanuméricos para pasaportes (es la forma que acepta el registro). Un PEP lleva exactamente 15 dígitos; un PPT, un PEP-Tutor o un salvoconducto, máximo 9. Alias aceptados: `doc`, `documento`."
                   },
                   "refresh": {
                     "type": "boolean",

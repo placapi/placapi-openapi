@@ -3789,6 +3789,156 @@
       ]
     },
     {
+      "name": "Consulta vehicular Ecuador",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/vehiculo-ec",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "vehiculo-ec"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"placa\": \"AAA0000\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Ficha de un vehículo ecuatoriano por placa, con el **mismo contrato de trece campos** que Perú y Chile, desde dos registros oficiales: el de tránsito y el del Servicio de Rentas Internas (SRI). Devuelve VIN, marca, línea, año, clase, tipo, color, carrocería y si es de servicio público, más lo propio de Ecuador: número de motor, la matrícula y la última revisión técnica con sus fechas, y los valores pendientes en dólares. **En Ecuador no existe el SOAT**: lo reemplazó la SPPAT, una tasa que se paga con la matrícula, y `sppat.pendiente` dice si se debe y desde qué año. `sppat` y `valoresPendientes` llegan en `null` —no en cero— si ese registro no respondió. `revisionTecnica.hasta` llega en `null` cuando el registro no publica el vencimiento. Si el registro de tránsito no entrega la ficha, la respuesta sale con `parcial: true` y solo marca, línea, año, país y deudas. Los cuatro campos que Ecuador no publica quedan en `cobertura.noPublicados`. Una placa que no está en ninguno de los dos registros responde 404 `no_encontrado` y no cobra. No incluye datos del propietario. Cuesta 1 crédito.\n\nCosto: 1 crédito por consulta con datos. Las consultas sin resultado (404) tienen 10 gratis al mes por cada `code` de error —las cuotas son independientes— y después cobran igual; repetir una que ya salió sin resultado no cobra durante 24 horas.\n\n### Parámetros\n\n- `placa` (string, obligatorio). Placa ecuatoriana de carro (`ABC1234`) o de moto (`AB123C`). Las placas viejas de tres números (`ABC123`) se completan solas a `ABC0123`. Se aceptan guiones.\n- `refresh` (boolean, opcional). Ignora la caché y vuelve a consultar la fuente oficial. Ojo: una consulta refrescada con datos siempre cobra (el hit de caché no)."
+      },
+      "response": [
+        {
+          "name": "200 OK — ejemplo",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vehiculo-ec",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vehiculo-ec"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"placa\": \"AAA0000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Ficha de un vehículo ecuatoriano por placa, con el **mismo contrato de trece campos** que Perú y Chile, desde dos registros oficiales: el de tránsito y el del Servicio de Rentas Internas (SRI). Devuelve VIN, marca, línea, año, clase, tipo, color, carrocería y si es de servicio público, más lo propio de Ecuador: número de motor, la matrícula y la última revisión técnica con sus fechas, y los valores pendientes en dólares. **En Ecuador no existe el SOAT**: lo reemplazó la SPPAT, una tasa que se paga con la matrícula, y `sppat.pendiente` dice si se debe y desde qué año. `sppat` y `valoresPendientes` llegan en `null` —no en cero— si ese registro no respondió. `revisionTecnica.hasta` llega en `null` cuando el registro no publica el vencimiento. Si el registro de tránsito no entrega la ficha, la respuesta sale con `parcial: true` y solo marca, línea, año, país y deudas. Los cuatro campos que Ecuador no publica quedan en `cobertura.noPublicados`. Una placa que no está en ninguno de los dos registros responde 404 `no_encontrado` y no cobra. No incluye datos del propietario. Cuesta 1 crédito.\n\nCosto: 1 crédito por consulta con datos. Las consultas sin resultado (404) tienen 10 gratis al mes por cada `code` de error —las cuotas son independientes— y después cobran igual; repetir una que ya salió sin resultado no cobra durante 24 horas.\n\n### Parámetros\n\n- `placa` (string, obligatorio). Placa ecuatoriana de carro (`ABC1234`) o de moto (`AB123C`). Las placas viejas de tres números (`ABC123`) se completan solas a `ABC0123`. Se aceptan guiones.\n- `refresh` (boolean, opcional). Ignora la caché y vuelve a consultar la fuente oficial. Ojo: una consulta refrescada con datos siempre cobra (el hit de caché no)."
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"source\": \"vehiculo\",\n  \"status\": \"ok\",\n  \"data\": {\n    \"pais\": \"EC\",\n    \"placa\": \"AAA0000\",\n    \"clase\": \"AUTOMOVIL\",\n    \"tipo\": \"SEDAN\",\n    \"carroceria\": \"METALICA\",\n    \"marca\": \"CHEVROLET\",\n    \"linea\": \"AVEO FAMILY 1.5L TM STD\",\n    \"capacidadPasajeros\": null,\n    \"capacidadCargaKg\": null,\n    \"color\": \"ROJO\",\n    \"modelo\": 2011,\n    \"servicioPublico\": false,\n    \"vin\": \"8LAXX00X0X0000000\",\n    \"combustible\": null,\n    \"cilindraje\": null,\n    \"numeroMotor\": \"X00X00000000\",\n    \"placaAnterior\": null,\n    \"paisFabricacion\": \"ECUADOR\",\n    \"servicio\": \"USO PARTICULAR\",\n    \"matricula\": {\n      \"desde\": \"2024-05-16\",\n      \"hasta\": \"2029-05-31\",\n      \"vigente\": true\n    },\n    \"revisionTecnica\": {\n      \"anio\": 2024,\n      \"desde\": \"2024-05-16\",\n      \"hasta\": \"2025-05-31\",\n      \"vigente\": false\n    },\n    \"sppat\": {\n      \"pendiente\": true,\n      \"anioDesde\": 2025,\n      \"anioHasta\": 2026,\n      \"valor\": 53.48\n    },\n    \"valoresPendientes\": {\n      \"total\": 150.48,\n      \"moneda\": \"USD\",\n      \"rubros\": [\n        {\n          \"concepto\": \"TASA SPPAT\",\n          \"entidad\": \"SPPAT\",\n          \"anioDesde\": 2025,\n          \"anioHasta\": 2026,\n          \"valor\": 53.48\n        },\n        {\n          \"concepto\": \"TASAS ANT\",\n          \"entidad\": \"ANT\",\n          \"anioDesde\": 2025,\n          \"anioHasta\": 2026,\n          \"valor\": 97\n        }\n      ]\n    },\n    \"ultimoAnioPagado\": 2024,\n    \"parcial\": false\n  },\n  \"cobertura\": {\n    \"disponibles\": [\n      \"clase\",\n      \"tipo\",\n      \"carroceria\",\n      \"marca\",\n      \"linea\",\n      \"color\",\n      \"modelo\",\n      \"servicioPublico\",\n      \"vin\"\n    ],\n    \"noPublicados\": [\n      \"capacidadPasajeros\",\n      \"capacidadCargaKg\",\n      \"combustible\",\n      \"cilindraje\"\n    ]\n  },\n  \"portalUrl\": \"https://srienlinea.sri.gob.ec/sri-en-linea/SriVehiculosWeb/ConsultaValoresPagarVehiculo/Consultas/consultaRubros\",\n  \"mode\": \"live\",\n  \"fetchedAt\": \"2026-07-24T15:04:05.000Z\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Multas Ecuador",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/multas-ec",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "multas-ec"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"placa\": \"AAA0000\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Multas de tránsito de Ecuador por **placa**, **cédula** o **RUC**, unidas de dos registros: la Comisión de Tránsito del Ecuador (`origen: \"cte\"`) y la Autoridad de Tránsito Municipal de Guayaquil (`origen: \"guayaquil\"`). Las dos entidades no comparten información: una placa puede estar limpia en una y deber en la otra. Cada multa trae número, placa, fecha, artículo, descripción, puntos, valor original, `estado` (`PENDIENTE`, `COACTIVA`, `CONVENIO`, `IMPUGNADA`, `PAGADA`, `ANULADA` u `OTRO`) y `saldo`, que es lo que se debe hoy en dólares con recargos y cobranza; `saldo` llega en `null` donde el registro no lo dice, como en un convenio de pago. `pendientes` y `montoPendiente` suman solo `PENDIENTE` y `COACTIVA`. Una multa reemitida aparece dos veces con el mismo número: la anterior como `ANULADA` y la vigente. El bloque `cobertura` dice cómo respondió cada registro (`ok`, `sin_datos`, `error`) y `noIncluye` enumera las ciudades que no están: **una respuesta sin multas no es un paz y salvo nacional**. Si un registro no respondió, el otro se entrega igual, el `status` nunca es `ok`, cobra y no se guarda en caché. Si ninguno conoce la placa o el documento responde 404 `no_encontrado` y no cobra. No incluye datos del propietario. Cuesta 1 crédito.\n\nCosto: 1 crédito por consulta con datos. Las consultas sin resultado (404) tienen 10 gratis al mes por cada `code` de error —las cuotas son independientes— y después cobran igual; repetir una que ya salió sin resultado no cobra durante 24 horas.\n\n### Parámetros\n\n- `placa` (string, opcional). Placa ecuatoriana de carro (`ABC1234`) o de moto (`AB123C`). Las de tres números (`ABC123`) se completan a `ABC0123`. Se requiere `placa` o `documento`, uno de los dos.\n- `documento` (string, opcional). Cédula de 10 dígitos o RUC de 13. Alias: `cedula`, `ruc`. Si llega sin el cero inicial (9 o 12 dígitos) se completa solo.\n- `refresh` (boolean, opcional). Ignora la caché y vuelve a consultar la fuente oficial. Ojo: una consulta refrescada con datos siempre cobra (el hit de caché no)."
+      },
+      "response": [
+        {
+          "name": "200 OK — ejemplo",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/multas-ec",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "multas-ec"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"placa\": \"AAA0000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Multas de tránsito de Ecuador por **placa**, **cédula** o **RUC**, unidas de dos registros: la Comisión de Tránsito del Ecuador (`origen: \"cte\"`) y la Autoridad de Tránsito Municipal de Guayaquil (`origen: \"guayaquil\"`). Las dos entidades no comparten información: una placa puede estar limpia en una y deber en la otra. Cada multa trae número, placa, fecha, artículo, descripción, puntos, valor original, `estado` (`PENDIENTE`, `COACTIVA`, `CONVENIO`, `IMPUGNADA`, `PAGADA`, `ANULADA` u `OTRO`) y `saldo`, que es lo que se debe hoy en dólares con recargos y cobranza; `saldo` llega en `null` donde el registro no lo dice, como en un convenio de pago. `pendientes` y `montoPendiente` suman solo `PENDIENTE` y `COACTIVA`. Una multa reemitida aparece dos veces con el mismo número: la anterior como `ANULADA` y la vigente. El bloque `cobertura` dice cómo respondió cada registro (`ok`, `sin_datos`, `error`) y `noIncluye` enumera las ciudades que no están: **una respuesta sin multas no es un paz y salvo nacional**. Si un registro no respondió, el otro se entrega igual, el `status` nunca es `ok`, cobra y no se guarda en caché. Si ninguno conoce la placa o el documento responde 404 `no_encontrado` y no cobra. No incluye datos del propietario. Cuesta 1 crédito.\n\nCosto: 1 crédito por consulta con datos. Las consultas sin resultado (404) tienen 10 gratis al mes por cada `code` de error —las cuotas son independientes— y después cobran igual; repetir una que ya salió sin resultado no cobra durante 24 horas.\n\n### Parámetros\n\n- `placa` (string, opcional). Placa ecuatoriana de carro (`ABC1234`) o de moto (`AB123C`). Las de tres números (`ABC123`) se completan a `ABC0123`. Se requiere `placa` o `documento`, uno de los dos.\n- `documento` (string, opcional). Cédula de 10 dígitos o RUC de 13. Alias: `cedula`, `ruc`. Si llega sin el cero inicial (9 o 12 dígitos) se completa solo.\n- `refresh` (boolean, opcional). Ignora la caché y vuelve a consultar la fuente oficial. Ojo: una consulta refrescada con datos siempre cobra (el hit de caché no)."
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"source\": \"multas\",\n  \"status\": \"warn\",\n  \"data\": {\n    \"pais\": \"EC\",\n    \"placa\": \"AAA0000\",\n    \"documento\": null,\n    \"total\": 3,\n    \"pendientes\": 2,\n    \"montoPendiente\": 338.7,\n    \"moneda\": \"USD\",\n    \"enConvenio\": 0,\n    \"multas\": [\n      {\n        \"origen\": \"guayaquil\",\n        \"numero\": \"SGREP_2025_00000000\",\n        \"placa\": \"AAA0000\",\n        \"fecha\": \"2025-10-29\",\n        \"fechaLimite\": \"2025-11-11\",\n        \"articulo\": \"ORDENANZA: ART:5 GAC:17\",\n        \"descripcion\": \"INVASIÓN CARRIL DE USO EXCLUSIVO DE LA METROVIA\",\n        \"puntos\": 0,\n        \"valor\": 235,\n        \"saldo\": 243.21,\n        \"estado\": \"PENDIENTE\",\n        \"entidad\": \"AUTORIDAD DE TRÁNSITO MUNICIPAL DE GUAYAQUIL\"\n      },\n      {\n        \"origen\": \"cte\",\n        \"numero\": \"CTE000000000001\",\n        \"placa\": \"AAA0000\",\n        \"fecha\": \"2015-03-27\",\n        \"fechaLimite\": \"2015-04-18\",\n        \"articulo\": \"Articulo 392 - Numeral 6\",\n        \"descripcion\": \"CONDUCTOR QUE NO UTILIZA EL CINTURON DE SEGURIDAD\",\n        \"puntos\": 0,\n        \"valor\": 35.4,\n        \"saldo\": 95.49,\n        \"estado\": \"PENDIENTE\",\n        \"entidad\": \"COMISIÓN DE TRÁNSITO DEL ECUADOR\"\n      },\n      {\n        \"origen\": \"cte\",\n        \"numero\": \"CTE000000000002\",\n        \"placa\": \"AAA0000\",\n        \"fecha\": \"2014-01-11\",\n        \"fechaLimite\": \"2014-02-11\",\n        \"articulo\": \"Articulo 391 - Numeral 5\",\n        \"descripcion\": \"ESTACIONAR VEHÍCULO EN SITIO PROHIBIDO\",\n        \"puntos\": 0,\n        \"valor\": 35.4,\n        \"saldo\": 0,\n        \"estado\": \"PAGADA\",\n        \"entidad\": \"COMISIÓN DE TRÁNSITO DEL ECUADOR\"\n      }\n    ],\n    \"cobertura\": {\n      \"cte\": \"ok\",\n      \"guayaquil\": \"ok\",\n      \"noIncluye\": [\n        \"Quito (AMT)\",\n        \"Cuenca (EMOV)\",\n        \"los demás municipios con tránsito propio\"\n      ]\n    }\n  },\n  \"portalUrl\": \"https://servicios.axiscloud.ec/AutoServicio/inicio.jsp?ps_empresa=16&ps_accion=P55\",\n  \"mode\": \"live\",\n  \"fetchedAt\": \"2026-07-24T15:04:05.000Z\",\n  \"cost\": 1\n}"
+        }
+      ]
+    },
+    {
       "name": "SOAT Perú",
       "request": {
         "method": "POST",
@@ -5620,7 +5770,7 @@
             }
           }
         },
-        "description": "La afiliación en salud de una persona por documento, de la Base de Datos Única de Afiliados (BDUA) que administra la ADRES: la **EPS**, el **régimen** (contributivo o subsidiado), el **estado** (activo/retirado), el **tipo de afiliado** (cotizante, beneficiario, cabeza de familia) y las fechas de afiliación y finalización, junto con los datos básicos de la persona y su ciudad. Responde en segundos y no pide fecha de expedición del documento. `afiliaciones` trae el historial completo —una fila por traslado de EPS o cambio de régimen— y la fila ACTIVA es la afiliación vigente. Es la misma sección `salud` de `/api/ruaf` en versión puntual: aquella exige la fecha de expedición y cuesta 2 créditos con unos 10 segundos de espera; esta responde \"¿qué EPS tiene hoy?\" por 1. ⚠️ La fuente enmascara la fecha de nacimiento (`**/**/**`), así que sale `null`. **Una persona no registrada en BDUA responde 404 y NO cobra.** Cuesta 1 crédito.\n\nCosto: 1 crédito por consulta con datos. Las consultas sin resultado (404) tienen 10 gratis al mes por cada `code` de error —las cuotas son independientes— y después cobran igual; repetir una que ya salió sin resultado no cobra durante 24 horas.\n\n### Parámetros\n\n- `docType` (string, opcional). Valores: `CC`, `TI`, `CE`, `PA`, `RC`, `NU`, `AS`, `MS`, `CD`, `CN`, `SC`, `PE`, `PT`, `PC`. Tipo de documento. Por defecto `CC`. Son los códigos del registro de salud: PE = Permiso Especial de Permanencia, PT = Permiso por Protección Temporal, PC = PEP-Tutor, NU = NUIP. Se aceptan también los nombres del resto del catálogo: `PEP` se traduce a PE y `PPT` a PT. Con NIT responde 400 `bad_request` sin cobrar (lo rechaza la validación de entrada, sin ir a la fuente): es un registro de personas naturales.\n- `docNumber` (string, obligatorio). Número de documento: de 1 a 14 dígitos, o de 8 a 10 caracteres alfanuméricos para pasaportes y permisos (es la forma que acepta el registro). Alias aceptados: `doc`, `documento`.\n- `refresh` (boolean, opcional). Ignora la caché y vuelve a consultar la fuente oficial. Ojo: una consulta refrescada con datos siempre cobra (el hit de caché no)."
+        "description": "La afiliación en salud de una persona por documento, de la Base de Datos Única de Afiliados (BDUA) que administra la ADRES: la **EPS**, el **régimen** (contributivo o subsidiado), el **estado** (activo/retirado), el **tipo de afiliado** (cotizante, beneficiario, cabeza de familia) y las fechas de afiliación y finalización, junto con los datos básicos de la persona y su ciudad. Responde en segundos y no pide fecha de expedición del documento. `afiliaciones` trae el historial completo —una fila por traslado de EPS o cambio de régimen— y la fila ACTIVA es la afiliación vigente. Es la misma sección `salud` de `/api/ruaf` en versión puntual: aquella exige la fecha de expedición y cuesta 2 créditos con unos 10 segundos de espera; esta responde \"¿qué EPS tiene hoy?\" por 1. ⚠️ La fuente enmascara la fecha de nacimiento (`**/**/**`), así que sale `null`. **Una persona no registrada en BDUA responde 404 y NO cobra.** Cuesta 1 crédito.\n\nCosto: 1 crédito por consulta con datos. Las consultas sin resultado (404) tienen 10 gratis al mes por cada `code` de error —las cuotas son independientes— y después cobran igual; repetir una que ya salió sin resultado no cobra durante 24 horas.\n\n### Parámetros\n\n- `docType` (string, opcional). Valores: `CC`, `TI`, `CE`, `PA`, `RC`, `NU`, `AS`, `MS`, `CD`, `CN`, `SC`, `PE`, `PT`, `PC`. Tipo de documento. Por defecto `CC`. Son los códigos del registro de salud: PE = Permiso Especial de Permanencia, PT = Permiso por Protección Temporal, PC = PEP-Tutor, NU = NUIP. Se aceptan también los nombres del resto del catálogo: `PEP` se traduce a PE y `PPT` a PT. Con NIT responde 400 `bad_request` sin cobrar (lo rechaza la validación de entrada, sin ir a la fuente): es un registro de personas naturales.\n- `docNumber` (string, obligatorio). Número de documento: de 1 a 14 dígitos, o de 8 a 10 caracteres alfanuméricos para pasaportes (es la forma que acepta el registro). Un PEP lleva exactamente 15 dígitos; un PPT, un PEP-Tutor o un salvoconducto, máximo 9. Alias aceptados: `doc`, `documento`.\n- `refresh` (boolean, opcional). Ignora la caché y vuelve a consultar la fuente oficial. Ojo: una consulta refrescada con datos siempre cobra (el hit de caché no)."
       },
       "response": [
         {
@@ -5651,7 +5801,7 @@
                 }
               }
             },
-            "description": "La afiliación en salud de una persona por documento, de la Base de Datos Única de Afiliados (BDUA) que administra la ADRES: la **EPS**, el **régimen** (contributivo o subsidiado), el **estado** (activo/retirado), el **tipo de afiliado** (cotizante, beneficiario, cabeza de familia) y las fechas de afiliación y finalización, junto con los datos básicos de la persona y su ciudad. Responde en segundos y no pide fecha de expedición del documento. `afiliaciones` trae el historial completo —una fila por traslado de EPS o cambio de régimen— y la fila ACTIVA es la afiliación vigente. Es la misma sección `salud` de `/api/ruaf` en versión puntual: aquella exige la fecha de expedición y cuesta 2 créditos con unos 10 segundos de espera; esta responde \"¿qué EPS tiene hoy?\" por 1. ⚠️ La fuente enmascara la fecha de nacimiento (`**/**/**`), así que sale `null`. **Una persona no registrada en BDUA responde 404 y NO cobra.** Cuesta 1 crédito.\n\nCosto: 1 crédito por consulta con datos. Las consultas sin resultado (404) tienen 10 gratis al mes por cada `code` de error —las cuotas son independientes— y después cobran igual; repetir una que ya salió sin resultado no cobra durante 24 horas.\n\n### Parámetros\n\n- `docType` (string, opcional). Valores: `CC`, `TI`, `CE`, `PA`, `RC`, `NU`, `AS`, `MS`, `CD`, `CN`, `SC`, `PE`, `PT`, `PC`. Tipo de documento. Por defecto `CC`. Son los códigos del registro de salud: PE = Permiso Especial de Permanencia, PT = Permiso por Protección Temporal, PC = PEP-Tutor, NU = NUIP. Se aceptan también los nombres del resto del catálogo: `PEP` se traduce a PE y `PPT` a PT. Con NIT responde 400 `bad_request` sin cobrar (lo rechaza la validación de entrada, sin ir a la fuente): es un registro de personas naturales.\n- `docNumber` (string, obligatorio). Número de documento: de 1 a 14 dígitos, o de 8 a 10 caracteres alfanuméricos para pasaportes y permisos (es la forma que acepta el registro). Alias aceptados: `doc`, `documento`.\n- `refresh` (boolean, opcional). Ignora la caché y vuelve a consultar la fuente oficial. Ojo: una consulta refrescada con datos siempre cobra (el hit de caché no)."
+            "description": "La afiliación en salud de una persona por documento, de la Base de Datos Única de Afiliados (BDUA) que administra la ADRES: la **EPS**, el **régimen** (contributivo o subsidiado), el **estado** (activo/retirado), el **tipo de afiliado** (cotizante, beneficiario, cabeza de familia) y las fechas de afiliación y finalización, junto con los datos básicos de la persona y su ciudad. Responde en segundos y no pide fecha de expedición del documento. `afiliaciones` trae el historial completo —una fila por traslado de EPS o cambio de régimen— y la fila ACTIVA es la afiliación vigente. Es la misma sección `salud` de `/api/ruaf` en versión puntual: aquella exige la fecha de expedición y cuesta 2 créditos con unos 10 segundos de espera; esta responde \"¿qué EPS tiene hoy?\" por 1. ⚠️ La fuente enmascara la fecha de nacimiento (`**/**/**`), así que sale `null`. **Una persona no registrada en BDUA responde 404 y NO cobra.** Cuesta 1 crédito.\n\nCosto: 1 crédito por consulta con datos. Las consultas sin resultado (404) tienen 10 gratis al mes por cada `code` de error —las cuotas son independientes— y después cobran igual; repetir una que ya salió sin resultado no cobra durante 24 horas.\n\n### Parámetros\n\n- `docType` (string, opcional). Valores: `CC`, `TI`, `CE`, `PA`, `RC`, `NU`, `AS`, `MS`, `CD`, `CN`, `SC`, `PE`, `PT`, `PC`. Tipo de documento. Por defecto `CC`. Son los códigos del registro de salud: PE = Permiso Especial de Permanencia, PT = Permiso por Protección Temporal, PC = PEP-Tutor, NU = NUIP. Se aceptan también los nombres del resto del catálogo: `PEP` se traduce a PE y `PPT` a PT. Con NIT responde 400 `bad_request` sin cobrar (lo rechaza la validación de entrada, sin ir a la fuente): es un registro de personas naturales.\n- `docNumber` (string, obligatorio). Número de documento: de 1 a 14 dígitos, o de 8 a 10 caracteres alfanuméricos para pasaportes (es la forma que acepta el registro). Un PEP lleva exactamente 15 dígitos; un PPT, un PEP-Tutor o un salvoconducto, máximo 9. Alias aceptados: `doc`, `documento`.\n- `refresh` (boolean, opcional). Ignora la caché y vuelve a consultar la fuente oficial. Ojo: una consulta refrescada con datos siempre cobra (el hit de caché no)."
           },
           "status": "OK",
           "code": 200,
