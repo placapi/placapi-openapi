@@ -64,7 +64,8 @@ Para Node y TypeScript hay un cliente ya hecho: **[placapi-node](https://github.
 
 ## Cómo se cobra
 
-- La ficha del RUNT con placa y documento (`consulta`) cuesta 1 crédito, `consulta-full` cuesta 3 y `consulta-placa` cuesta 10.
+- La ficha del RUNT con placa y documento (`consulta`) cuesta 1 crédito, `consulta-full` cuesta 4 (3 si tu cuenta es anterior al 24 de diciembre de 2026) y `consulta-placa` cuesta 10.
+- La verificación SARLAFT completa (`sarlaft`) cuesta 7 créditos y el certificado de antecedentes con las cinco consultas (`certificado-antecedentes`), 8.
 - Las reglas de cobro sin coincidencias dependen de la operación. En el RUES, cero coincidencias es un resultado válido y cuesta 1 crédito.
 - Los créditos se compran por adelantado, **no vencen** y no hay mensualidad.
 - Un 502 (`source_error`) **no cobra**: reintentar sí sirve.
