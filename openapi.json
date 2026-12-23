@@ -3,7 +3,7 @@
   "info": {
     "title": "PlacApi API",
     "version": "1.0.0",
-    "description": "API REST sobre registros oficiales de Colombia, con tres familias de consultas. Vehicular POR PLACA: RUNT, SOAT, tecnomecánica, multas del SIMIT, antecedentes del vehículo, impuestos, avalúo FASECOLDA y pico y placa. De personas POR NÚMERO DE DOCUMENTO, sin placa: nombre por cédula, licencias de conducción, comparendos, puesto de votación del censo electoral de la Registraduría, Sisbén y Registro Universal de Ingresos, afiliaciones a seguridad social del RUAF, procesos judiciales, bienes y rentas, y antecedentes disciplinarios, fiscales y judiciales. De empresas POR NIT: registro mercantil del RUES, estados financieros y contratación estatal del SECOP II. Con la misma API key cubre además Perú, México, Chile, Brasil y Ecuador: Perú (8): Identidad Perú (DNI/CE), Empresa Perú (SUNARP), Empresa Perú por RUC (SUNAT), Vehículo Perú, Revisión técnica Perú, SOAT Perú, Papeletas Perú, Licencia Perú; México (6): Identidad México (CURP), Cédula profesional México (SEP), Validación INE México (Finanzas CDMX), Multas México (CDMX), Verificación México (CDMX), Licencia México (CDMX, GRO, MIC, PUE y BCN); Chile (9): Contribuyente Chile (RUT), Registro Nacional de Transporte (Chile), Consulta vehicular Chile, Revisión técnica Chile, SOAP Chile, Multas Chile, Encargo por robo Chile, Recalls Chile, Tasación y permiso de circulación Chile; Brasil (1): Identidad Brasil (CPF); Ecuador (2): Consulta vehicular Ecuador, Multas Ecuador. PlacApi no es una entidad oficial del Gobierno colombiano.",
+    "description": "API REST sobre registros oficiales de Colombia, con tres familias de consultas. Vehicular POR PLACA: RUNT, SOAT, tecnomecánica, multas del SIMIT, antecedentes del vehículo, impuestos, avalúo FASECOLDA y pico y placa. De personas POR NÚMERO DE DOCUMENTO, sin placa: nombre por cédula, licencias de conducción, comparendos, puesto de votación del censo electoral de la Registraduría, Sisbén y Registro Universal de Ingresos, afiliaciones a seguridad social del RUAF, procesos judiciales, bienes y rentas, y antecedentes disciplinarios, fiscales y judiciales. De empresas POR NIT: registro mercantil del RUES, estados financieros y contratación estatal del SECOP II. Con la misma API key cubre además Perú, México, Chile, Brasil y Ecuador: Perú (8): Identidad Perú (DNI/CE), Empresa Perú (SUNARP), Empresa Perú por RUC (SUNAT), Vehículo Perú, Revisión técnica Perú, SOAT Perú, Papeletas Perú, Licencia Perú; México (8): Identidad México (CURP), Cédula profesional México (SEP), Validación INE México (Finanzas CDMX), Vehículo México, Multas México (CDMX), Verificación México (CDMX), Licencia México (CDMX, GRO, MIC, PUE y BCN), Reporte de robo México (VIN); Chile (9): Contribuyente Chile (RUT), Registro Nacional de Transporte (Chile), Consulta vehicular Chile, Revisión técnica Chile, SOAP Chile, Multas Chile, Encargo por robo Chile, Recalls Chile, Tasación y permiso de circulación Chile; Brasil (1): Identidad Brasil (CPF); Ecuador (2): Consulta vehicular Ecuador, Multas Ecuador. PlacApi no es una entidad oficial del Gobierno colombiano.",
     "termsOfService": "https://placapi.com/terminos",
     "contact": {
       "name": "Soporte PlacApi",
@@ -120,7 +120,7 @@
     },
     {
       "name": "México",
-      "description": "Multas, verificación y licencia de un vehículo mexicano."
+      "description": "Ficha vehicular por placa, reporte de robo por VIN, multas y verificación de la CDMX y licencia de conducir."
     },
     {
       "name": "Identidad México (CURP, INE, cédula profesional)",
@@ -5720,6 +5720,132 @@
         }
       }
     },
+    "/vehiculo-mx": {
+      "post": {
+        "operationId": "vehiculo-mx",
+        "summary": "Vehículo México",
+        "tags": [
+          "México"
+        ],
+        "description": "Ficha técnica de un vehículo mexicano por placa, desde el registro público vehicular nacional, más su estado de robo cruzado contra cuatro fuentes: procuración de justicia local, aseguradoras, avisos ministeriales y el registro de robo de EE. UU./Canadá. Devuelve los 13 campos canónicos comunes a todos los países; los que el registro no publica llegan en `null` y quedan listados en `cobertura.noPublicados`. En `reporteRobo`, `reportado` es `true` si alguna fuente reporta, `false` si ninguna lo hace y `null` cuando ninguna respondió; `status` es `danger` con reporte, `ok` si las cuatro fuentes respondieron sin reporte e `info` si faltó alguna (la que no respondió llega en `null` dentro de `fuentes`). Un vehículo fuera del padrón responde 404 `no_inscrito` y no cobra (la cobertura del registro es parcial y eso no es un error). No incluye datos del propietario. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
+        "x-credits": 1,
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "placa"
+                ],
+                "properties": {
+                  "placa": {
+                    "type": "string",
+                    "example": "ABC1234",
+                    "description": "Placa mexicana, sin guiones ni espacios (5 a 7 caracteres alfanuméricos)."
+                  },
+                  "refresh": {
+                    "type": "boolean",
+                    "example": false,
+                    "description": "Ignora la caché y vuelve a consultar la fuente oficial. Ojo: una consulta refrescada con datos siempre cobra (el hit de caché no)."
+                  }
+                }
+              },
+              "example": {
+                "placa": "ABC1234"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Consulta ejecutada. Cada fuente reporta su propio status (ok, empty, error).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "source": "vehiculo",
+                  "status": "ok",
+                  "data": {
+                    "pais": "MX",
+                    "placa": "ABC1234",
+                    "clase": "AUTOMOVIL",
+                    "tipo": null,
+                    "carroceria": "SEDAN",
+                    "marca": "VOLKSWAGEN",
+                    "linea": "JETTA",
+                    "capacidadPasajeros": null,
+                    "capacidadCargaKg": null,
+                    "color": null,
+                    "modelo": 2004,
+                    "servicioPublico": null,
+                    "vin": "3VWFE21C04M000001",
+                    "combustible": null,
+                    "cilindraje": null,
+                    "reporteRobo": {
+                      "reportado": false,
+                      "fuentes": {
+                        "fiscalia": false,
+                        "ocra": false,
+                        "usaCanada": false,
+                        "avisosJudiciales": false
+                      }
+                    }
+                  },
+                  "cobertura": {
+                    "disponibles": [
+                      "clase",
+                      "carroceria",
+                      "marca",
+                      "linea",
+                      "modelo",
+                      "vin",
+                      "cilindraje"
+                    ],
+                    "noPublicados": [
+                      "tipo",
+                      "capacidadPasajeros",
+                      "capacidadCargaKg",
+                      "color",
+                      "servicioPublico",
+                      "combustible"
+                    ]
+                  },
+                  "portalUrl": "https://www2.repuve.gob.mx:8443/ciudadania/",
+                  "mode": "live",
+                  "fetchedAt": "2026-07-24T15:04:05.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Cuerpo inválido: placa o documento con formato incorrecto (code: bad_request)."
+          },
+          "401": {
+            "description": "No autenticado o API key inválida (code: unauthorized)."
+          },
+          "402": {
+            "description": "Sin créditos suficientes (code: no_credits). No se cobró nada. El body trae costo (créditos que pide la consulta), saldo (los que tiene la cuenta), comprar (URL para recargar) y desde (el paquete mínimo con su precio). Si la clave tiene un tope de consumo fijado por el dueño de la cuenta y no le alcanza, el code es key_limit_reached y el body trae costo, tope y restante."
+          },
+          "404": {
+            "description": "Sin resultado. El cobro depende del endpoint y del código de respuesta. En los endpoints con cuota mensual, charged indica si hubo cobro y freeNoResultsLeft cuántas respuestas gratuitas quedan para ese código. Ver https://placapi.com/docs/errores."
+          },
+          "429": {
+            "description": "Rate limit excedido: 1000 consultas/minuto por API key (code: rate_limited). Respeta Retry-After."
+          },
+          "500": {
+            "description": "Error interno (code: internal_error)."
+          },
+          "502": {
+            "description": "La fuente oficial no respondió a tiempo (code: source_error). Reintentar más tarde. No se cobra crédito."
+          }
+        }
+      }
+    },
     "/multas-mx": {
       "post": {
         "operationId": "multas-mx",
@@ -6024,6 +6150,100 @@
                     "mensaje": null
                   },
                   "portalUrl": "https://data.finanzas.cdmx.gob.mx/consulta_adeudos",
+                  "mode": "live",
+                  "fetchedAt": "2026-07-24T15:04:05.000Z",
+                  "cost": 1
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Cuerpo inválido: placa o documento con formato incorrecto (code: bad_request)."
+          },
+          "401": {
+            "description": "No autenticado o API key inválida (code: unauthorized)."
+          },
+          "402": {
+            "description": "Sin créditos suficientes (code: no_credits). No se cobró nada. El body trae costo (créditos que pide la consulta), saldo (los que tiene la cuenta), comprar (URL para recargar) y desde (el paquete mínimo con su precio). Si la clave tiene un tope de consumo fijado por el dueño de la cuenta y no le alcanza, el code es key_limit_reached y el body trae costo, tope y restante."
+          },
+          "404": {
+            "description": "Sin resultado. El cobro depende del endpoint y del código de respuesta. En los endpoints con cuota mensual, charged indica si hubo cobro y freeNoResultsLeft cuántas respuestas gratuitas quedan para ese código. Ver https://placapi.com/docs/errores."
+          },
+          "429": {
+            "description": "Rate limit excedido: 1000 consultas/minuto por API key (code: rate_limited). Respeta Retry-After."
+          },
+          "500": {
+            "description": "Error interno (code: internal_error)."
+          },
+          "502": {
+            "description": "La fuente oficial no respondió a tiempo (code: source_error). Reintentar más tarde. No se cobra crédito."
+          }
+        }
+      }
+    },
+    "/soat-mx": {
+      "post": {
+        "operationId": "soat-mx",
+        "summary": "Reporte de robo México (VIN)",
+        "tags": [
+          "México"
+        ],
+        "description": "Reporte de robo de un vehículo mexicano por VIN (NIV/número de serie), desde el registro público vehicular nacional: el estado de robo cruza cuatro fuentes (procuración de justicia local, aseguradoras, avisos ministeriales y el registro de robo de EE. UU./Canadá) y se entrega en `reportado`, con el veredicto en `mensaje` y el detalle por fuente en `fuentes` (`null` = esa fuente no respondió). `mensaje` es `CON REPORTE DE ROBO` si alguna lo reporta, `SIN REPORTE DE ROBO` solo si respondieron las cuatro y `CONSULTA INCOMPLETA` si faltó alguna; `status` es `danger`, `ok` e `info`, en ese orden. Si no respondió ninguna, es un 502 y no cobra. Un VIN fuera del padrón responde 404 `no_inscrito` y no cobra. No incluye datos del propietario ni del asegurado. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
+        "x-credits": 1,
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "vin"
+                ],
+                "properties": {
+                  "vin": {
+                    "type": "string",
+                    "example": "3VWFE21C04M000001",
+                    "description": "VIN/NIV de 11 a 17 caracteres alfanuméricos (sin I, O ni Q). Alias aceptados: `niv`, `serie`."
+                  },
+                  "refresh": {
+                    "type": "boolean",
+                    "example": false,
+                    "description": "Ignora la caché y vuelve a consultar la fuente oficial. Ojo: una consulta refrescada con datos siempre cobra (el hit de caché no)."
+                  }
+                }
+              },
+              "example": {
+                "vin": "3VWFE21C04M000001"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Consulta ejecutada. Cada fuente reporta su propio status (ok, empty, error).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "source": "soat",
+                  "status": "ok",
+                  "data": {
+                    "pais": "MX",
+                    "vin": "3VWFE21C04M000001",
+                    "reportado": false,
+                    "mensaje": "SIN REPORTE DE ROBO",
+                    "fuentes": {
+                      "fiscalia": false,
+                      "ocra": false,
+                      "usaCanada": false,
+                      "avisosJudiciales": false
+                    }
+                  },
+                  "portalUrl": "https://www2.repuve.gob.mx:8443/ciudadania/",
                   "mode": "live",
                   "fetchedAt": "2026-07-24T15:04:05.000Z",
                   "cost": 1

@@ -2964,6 +2964,81 @@
       ]
     },
     {
+      "name": "Vehículo México",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/vehiculo-mx",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "vehiculo-mx"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"placa\": \"ABC1234\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Ficha técnica de un vehículo mexicano por placa, desde el registro público vehicular nacional, más su estado de robo cruzado contra cuatro fuentes: procuración de justicia local, aseguradoras, avisos ministeriales y el registro de robo de EE. UU./Canadá. Devuelve los 13 campos canónicos comunes a todos los países; los que el registro no publica llegan en `null` y quedan listados en `cobertura.noPublicados`. En `reporteRobo`, `reportado` es `true` si alguna fuente reporta, `false` si ninguna lo hace y `null` cuando ninguna respondió; `status` es `danger` con reporte, `ok` si las cuatro fuentes respondieron sin reporte e `info` si faltó alguna (la que no respondió llega en `null` dentro de `fuentes`). Un vehículo fuera del padrón responde 404 `no_inscrito` y no cobra (la cobertura del registro es parcial y eso no es un error). No incluye datos del propietario. Cuesta 1 crédito.\n\nCosto: 1 crédito por consulta con datos. Sin resultado. El cobro depende del endpoint y del código de respuesta. En los endpoints con cuota mensual, charged indica si hubo cobro y freeNoResultsLeft cuántas respuestas gratuitas quedan para ese código. Ver https://placapi.com/docs/errores.\n\n### Parámetros\n\n- `placa` (string, obligatorio). Placa mexicana, sin guiones ni espacios (5 a 7 caracteres alfanuméricos).\n- `refresh` (boolean, opcional). Ignora la caché y vuelve a consultar la fuente oficial. Ojo: una consulta refrescada con datos siempre cobra (el hit de caché no)."
+      },
+      "response": [
+        {
+          "name": "200 OK — ejemplo",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vehiculo-mx",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "vehiculo-mx"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"placa\": \"ABC1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Ficha técnica de un vehículo mexicano por placa, desde el registro público vehicular nacional, más su estado de robo cruzado contra cuatro fuentes: procuración de justicia local, aseguradoras, avisos ministeriales y el registro de robo de EE. UU./Canadá. Devuelve los 13 campos canónicos comunes a todos los países; los que el registro no publica llegan en `null` y quedan listados en `cobertura.noPublicados`. En `reporteRobo`, `reportado` es `true` si alguna fuente reporta, `false` si ninguna lo hace y `null` cuando ninguna respondió; `status` es `danger` con reporte, `ok` si las cuatro fuentes respondieron sin reporte e `info` si faltó alguna (la que no respondió llega en `null` dentro de `fuentes`). Un vehículo fuera del padrón responde 404 `no_inscrito` y no cobra (la cobertura del registro es parcial y eso no es un error). No incluye datos del propietario. Cuesta 1 crédito.\n\nCosto: 1 crédito por consulta con datos. Sin resultado. El cobro depende del endpoint y del código de respuesta. En los endpoints con cuota mensual, charged indica si hubo cobro y freeNoResultsLeft cuántas respuestas gratuitas quedan para ese código. Ver https://placapi.com/docs/errores.\n\n### Parámetros\n\n- `placa` (string, obligatorio). Placa mexicana, sin guiones ni espacios (5 a 7 caracteres alfanuméricos).\n- `refresh` (boolean, opcional). Ignora la caché y vuelve a consultar la fuente oficial. Ojo: una consulta refrescada con datos siempre cobra (el hit de caché no)."
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"source\": \"vehiculo\",\n  \"status\": \"ok\",\n  \"data\": {\n    \"pais\": \"MX\",\n    \"placa\": \"ABC1234\",\n    \"clase\": \"AUTOMOVIL\",\n    \"tipo\": null,\n    \"carroceria\": \"SEDAN\",\n    \"marca\": \"VOLKSWAGEN\",\n    \"linea\": \"JETTA\",\n    \"capacidadPasajeros\": null,\n    \"capacidadCargaKg\": null,\n    \"color\": null,\n    \"modelo\": 2004,\n    \"servicioPublico\": null,\n    \"vin\": \"3VWFE21C04M000001\",\n    \"combustible\": null,\n    \"cilindraje\": null,\n    \"reporteRobo\": {\n      \"reportado\": false,\n      \"fuentes\": {\n        \"fiscalia\": false,\n        \"ocra\": false,\n        \"usaCanada\": false,\n        \"avisosJudiciales\": false\n      }\n    }\n  },\n  \"cobertura\": {\n    \"disponibles\": [\n      \"clase\",\n      \"carroceria\",\n      \"marca\",\n      \"linea\",\n      \"modelo\",\n      \"vin\",\n      \"cilindraje\"\n    ],\n    \"noPublicados\": [\n      \"tipo\",\n      \"capacidadPasajeros\",\n      \"capacidadCargaKg\",\n      \"color\",\n      \"servicioPublico\",\n      \"combustible\"\n    ]\n  },\n  \"portalUrl\": \"https://www2.repuve.gob.mx:8443/ciudadania/\",\n  \"mode\": \"live\",\n  \"fetchedAt\": \"2026-07-24T15:04:05.000Z\"\n}"
+        }
+      ]
+    },
+    {
       "name": "Multas México (CDMX)",
       "request": {
         "method": "POST",
@@ -3185,6 +3260,81 @@
           ],
           "cookie": [],
           "body": "{\n  \"source\": \"licencia\",\n  \"status\": \"ok\",\n  \"data\": {\n    \"pais\": \"MX\",\n    \"curp\": \"AAAA000000HDFXXX01\",\n    \"encontrada\": true,\n    \"vigencia\": \"2027-05-10\",\n    \"mensaje\": null\n  },\n  \"portalUrl\": \"https://data.finanzas.cdmx.gob.mx/consulta_adeudos\",\n  \"mode\": \"live\",\n  \"fetchedAt\": \"2026-07-24T15:04:05.000Z\",\n  \"cost\": 1\n}"
+        }
+      ]
+    },
+    {
+      "name": "Reporte de robo México (VIN)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/soat-mx",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "soat-mx"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"vin\": \"3VWFE21C04M000001\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Reporte de robo de un vehículo mexicano por VIN (NIV/número de serie), desde el registro público vehicular nacional: el estado de robo cruza cuatro fuentes (procuración de justicia local, aseguradoras, avisos ministeriales y el registro de robo de EE. UU./Canadá) y se entrega en `reportado`, con el veredicto en `mensaje` y el detalle por fuente en `fuentes` (`null` = esa fuente no respondió). `mensaje` es `CON REPORTE DE ROBO` si alguna lo reporta, `SIN REPORTE DE ROBO` solo si respondieron las cuatro y `CONSULTA INCOMPLETA` si faltó alguna; `status` es `danger`, `ok` e `info`, en ese orden. Si no respondió ninguna, es un 502 y no cobra. Un VIN fuera del padrón responde 404 `no_inscrito` y no cobra. No incluye datos del propietario ni del asegurado. Cuesta 1 crédito.\n\nCosto: 1 crédito por consulta con datos. Sin resultado. El cobro depende del endpoint y del código de respuesta. En los endpoints con cuota mensual, charged indica si hubo cobro y freeNoResultsLeft cuántas respuestas gratuitas quedan para ese código. Ver https://placapi.com/docs/errores.\n\n### Parámetros\n\n- `vin` (string, obligatorio). VIN/NIV de 11 a 17 caracteres alfanuméricos (sin I, O ni Q). Alias aceptados: `niv`, `serie`.\n- `refresh` (boolean, opcional). Ignora la caché y vuelve a consultar la fuente oficial. Ojo: una consulta refrescada con datos siempre cobra (el hit de caché no)."
+      },
+      "response": [
+        {
+          "name": "200 OK — ejemplo",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/soat-mx",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "soat-mx"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vin\": \"3VWFE21C04M000001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Reporte de robo de un vehículo mexicano por VIN (NIV/número de serie), desde el registro público vehicular nacional: el estado de robo cruza cuatro fuentes (procuración de justicia local, aseguradoras, avisos ministeriales y el registro de robo de EE. UU./Canadá) y se entrega en `reportado`, con el veredicto en `mensaje` y el detalle por fuente en `fuentes` (`null` = esa fuente no respondió). `mensaje` es `CON REPORTE DE ROBO` si alguna lo reporta, `SIN REPORTE DE ROBO` solo si respondieron las cuatro y `CONSULTA INCOMPLETA` si faltó alguna; `status` es `danger`, `ok` e `info`, en ese orden. Si no respondió ninguna, es un 502 y no cobra. Un VIN fuera del padrón responde 404 `no_inscrito` y no cobra. No incluye datos del propietario ni del asegurado. Cuesta 1 crédito.\n\nCosto: 1 crédito por consulta con datos. Sin resultado. El cobro depende del endpoint y del código de respuesta. En los endpoints con cuota mensual, charged indica si hubo cobro y freeNoResultsLeft cuántas respuestas gratuitas quedan para ese código. Ver https://placapi.com/docs/errores.\n\n### Parámetros\n\n- `vin` (string, obligatorio). VIN/NIV de 11 a 17 caracteres alfanuméricos (sin I, O ni Q). Alias aceptados: `niv`, `serie`.\n- `refresh` (boolean, opcional). Ignora la caché y vuelve a consultar la fuente oficial. Ojo: una consulta refrescada con datos siempre cobra (el hit de caché no)."
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"source\": \"soat\",\n  \"status\": \"ok\",\n  \"data\": {\n    \"pais\": \"MX\",\n    \"vin\": \"3VWFE21C04M000001\",\n    \"reportado\": false,\n    \"mensaje\": \"SIN REPORTE DE ROBO\",\n    \"fuentes\": {\n      \"fiscalia\": false,\n      \"ocra\": false,\n      \"usaCanada\": false,\n      \"avisosJudiciales\": false\n    }\n  },\n  \"portalUrl\": \"https://www2.repuve.gob.mx:8443/ciudadania/\",\n  \"mode\": \"live\",\n  \"fetchedAt\": \"2026-07-24T15:04:05.000Z\",\n  \"cost\": 1\n}"
         }
       ]
     },
