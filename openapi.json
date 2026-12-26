@@ -3961,7 +3961,7 @@
         "tags": [
           "Vehículo (RUNT)"
         ],
-        "description": "Accidentes de tránsito registrados por la autoridad de movilidad de Bogotá (informes IPAT) de un vehículo, por placa: fecha, gravedad (`SOLO DAÑOS`, `CON HERIDOS`, `CON MUERTOS`), número de formulario y código del informe, más recientes primero, con `gravedadMaxima` como resumen. Complementa a `/api/perdida-total`: esa fuente solo ve reclamaciones de vehículos asegurados y de mayor cuantía, mientras este registro incluye los choques sin heridos y no exige que el vehículo esté asegurado — a cambio cubre únicamente Bogotá. Una placa sin registros devuelve `totalAccidentes: 0` y cobra: «no registra accidentes» es una respuesta definitiva. `status` es danger con heridos o muertos, warn con solo daños y ok sin registros. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
+        "description": "Accidentes de tránsito registrados por la autoridad de movilidad de Bogotá (informes IPAT) de un vehículo, por placa: fecha, gravedad (`SOLO DAÑOS`, `CON HERIDOS`, `CON MUERTOS`), número de formulario y código del informe, más recientes primero, con `gravedadMaxima` como resumen. Cada accidente trae además `tipoAccidente` (choque, atropello, volcamiento…), `direccion`, `barrio`, `localidad`, `latitud`, `longitud` y `vehiculosInvolucrados` (clase, servicio, modalidad y si se fue del lugar, sin placas); lo que el registro no tiene llega en `null`, y `detalleDisponible: false` avisa que ese detalle no se pudo consultar completo. Complementa a `/api/perdida-total`: esa fuente solo ve reclamaciones de vehículos asegurados y de mayor cuantía, mientras este registro incluye los choques sin heridos y no exige que el vehículo esté asegurado — a cambio cubre únicamente Bogotá. Una placa sin registros devuelve `totalAccidentes: 0` y cobra: «no registra accidentes» es una respuesta definitiva. `status` es danger con heridos o muertos, warn con solo daños y ok sin registros. Cuesta 1 crédito. Costo: 1 crédito por consulta con datos.",
         "x-credits": 1,
         "security": [
           {
@@ -4014,18 +4014,59 @@
                         "fechaTexto": "VIERNES, 15 MARZO 2019 06:00 AM",
                         "gravedad": "CON HERIDOS",
                         "formulario": "11036135",
-                        "ipat": "A000966585"
+                        "ipat": "A000966585",
+                        "tipoAccidente": "CHOQUE",
+                        "direccion": "KR 53-CL 134D 2",
+                        "barrio": "SAN JOSE DEL PRADO",
+                        "localidad": "SUBA",
+                        "latitud": 4.722296,
+                        "longitud": -74.05756,
+                        "vehiculosInvolucrados": [
+                          {
+                            "clase": "MOTOCICLETA",
+                            "servicio": "PARTICULAR",
+                            "modalidad": null,
+                            "enFuga": false
+                          },
+                          {
+                            "clase": "CAMIONETA",
+                            "servicio": "PUBLICO",
+                            "modalidad": "CARGA-PESADA",
+                            "enFuga": false
+                          }
+                        ]
                       },
                       {
                         "fecha": "2012-09-13",
                         "fechaTexto": "JUEVES, 13 SEPTIEMBRE 2012 08:20 AM",
                         "gravedad": "SOLO DAÑOS",
                         "formulario": "998877",
-                        "ipat": "A000000000"
+                        "ipat": "A000000000",
+                        "tipoAccidente": null,
+                        "direccion": null,
+                        "barrio": null,
+                        "localidad": null,
+                        "latitud": null,
+                        "longitud": null,
+                        "vehiculosInvolucrados": [
+                          {
+                            "clase": "AUTOMOVIL",
+                            "servicio": "PARTICULAR",
+                            "modalidad": null,
+                            "enFuga": false
+                          },
+                          {
+                            "clase": "AUTOMOVIL",
+                            "servicio": null,
+                            "modalidad": null,
+                            "enFuga": true
+                          }
+                        ]
                       }
                     ],
                     "fuente": "Accidentes de tránsito reportados por la autoridad de tránsito de Bogotá",
-                    "cobertura": "Solo accidentes ocurridos en Bogotá; no cubre otras ciudades. Incluye choques sin heridos (solo daños)."
+                    "cobertura": "Solo accidentes ocurridos en Bogotá; no cubre otras ciudades. Incluye choques sin heridos (solo daños).",
+                    "detalleDisponible": true
                   },
                   "mode": "live",
                   "fetchedAt": "2026-07-24T15:04:05.000Z",
