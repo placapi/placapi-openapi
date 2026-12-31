@@ -4791,7 +4791,7 @@
             }
           }
         },
-        "description": "Notificaciones rojas públicas de INTERPOL por nombre. Nombres y apellidos van SEPARADOS porque la fuente los filtra por campos distintos; mandarlo todo junto en uno solo no encuentra nada. La búsqueda cubre las variantes de tilde y mayúsculas, y devuelve cada notificación con su identificador oficial, fecha de nacimiento, nacionalidades y el enlace a la ficha pública. Cuesta 1 crédito.\n\nCosto: 1 crédito por consulta con datos. Sin resultado. El cobro depende del endpoint y del código de respuesta. En los endpoints con cuota mensual, charged indica si hubo cobro y freeNoResultsLeft cuántas respuestas gratuitas quedan para ese código. Ver https://placapi.com/docs/errores.\n\n### Parámetros\n\n- `nombres` (string, opcional). Nombres de pila. Se requiere al menos uno de `nombres` o `apellidos`.\n- `apellidos` (string, opcional). Apellidos. Se requiere al menos uno de `nombres` o `apellidos`.\n- `refresh` (boolean, opcional). Ignora la caché y vuelve a consultar la fuente oficial. Ojo: una consulta refrescada con datos siempre cobra (el hit de caché no)."
+        "description": "Busca notificaciones rojas públicas de INTERPOL (Red Notices) por nombres o apellidos, sin cédula. Envía `nombres` y `apellidos` por separado, al menos uno y preferiblemente ambos. La búsqueda admite tildes y mayúsculas. Una coincidencia (`danger`) requiere revisar posibles homónimos. Cero coincidencias (`ok`) solo describe los avisos publicados y también cuesta 1 crédito en una consulta nueva. No acredita identidad ni antecedentes penales. Es independiente de SARLAFT y de listas internacionales.\n\nCosto: 1 crédito por consulta con datos. Cero coincidencias públicas es un resultado válido (HTTP 200, status ok). Cuesta 1 crédito en una consulta nueva, igual que una coincidencia. Desde caché cuesta 0. Un error 502 o 503 no da un veredicto y no se cobra.\n\n### Parámetros\n\n- `nombres` (string, opcional). Nombres de pila en alfabeto latino, de 2 a 80 caracteres. Obligatorio si omites `apellidos`.\n- `apellidos` (string, opcional). Apellidos en alfabeto latino, de 2 a 80 caracteres. Obligatorio si omites `nombres`.\n- `refresh` (boolean, opcional). Ignora la caché y vuelve a consultar la fuente oficial. Ojo: una consulta refrescada con datos siempre cobra (el hit de caché no).\n\n[INTERPOL Red Notices API · Cobertura y precio](https://placapi.com/api-interpol-colombia) · [Casos de prueba](https://placapi.com/docs/notificaciones-internacionales#datos-de-prueba)"
       },
       "response": [
         {
@@ -4822,7 +4822,7 @@
                 }
               }
             },
-            "description": "Notificaciones rojas públicas de INTERPOL por nombre. Nombres y apellidos van SEPARADOS porque la fuente los filtra por campos distintos; mandarlo todo junto en uno solo no encuentra nada. La búsqueda cubre las variantes de tilde y mayúsculas, y devuelve cada notificación con su identificador oficial, fecha de nacimiento, nacionalidades y el enlace a la ficha pública. Cuesta 1 crédito.\n\nCosto: 1 crédito por consulta con datos. Sin resultado. El cobro depende del endpoint y del código de respuesta. En los endpoints con cuota mensual, charged indica si hubo cobro y freeNoResultsLeft cuántas respuestas gratuitas quedan para ese código. Ver https://placapi.com/docs/errores.\n\n### Parámetros\n\n- `nombres` (string, opcional). Nombres de pila. Se requiere al menos uno de `nombres` o `apellidos`.\n- `apellidos` (string, opcional). Apellidos. Se requiere al menos uno de `nombres` o `apellidos`.\n- `refresh` (boolean, opcional). Ignora la caché y vuelve a consultar la fuente oficial. Ojo: una consulta refrescada con datos siempre cobra (el hit de caché no)."
+            "description": "Busca notificaciones rojas públicas de INTERPOL (Red Notices) por nombres o apellidos, sin cédula. Envía `nombres` y `apellidos` por separado, al menos uno y preferiblemente ambos. La búsqueda admite tildes y mayúsculas. Una coincidencia (`danger`) requiere revisar posibles homónimos. Cero coincidencias (`ok`) solo describe los avisos publicados y también cuesta 1 crédito en una consulta nueva. No acredita identidad ni antecedentes penales. Es independiente de SARLAFT y de listas internacionales.\n\nCosto: 1 crédito por consulta con datos. Cero coincidencias públicas es un resultado válido (HTTP 200, status ok). Cuesta 1 crédito en una consulta nueva, igual que una coincidencia. Desde caché cuesta 0. Un error 502 o 503 no da un veredicto y no se cobra.\n\n### Parámetros\n\n- `nombres` (string, opcional). Nombres de pila en alfabeto latino, de 2 a 80 caracteres. Obligatorio si omites `apellidos`.\n- `apellidos` (string, opcional). Apellidos en alfabeto latino, de 2 a 80 caracteres. Obligatorio si omites `nombres`.\n- `refresh` (boolean, opcional). Ignora la caché y vuelve a consultar la fuente oficial. Ojo: una consulta refrescada con datos siempre cobra (el hit de caché no).\n\n[INTERPOL Red Notices API · Cobertura y precio](https://placapi.com/api-interpol-colombia) · [Casos de prueba](https://placapi.com/docs/notificaciones-internacionales#datos-de-prueba)"
           },
           "status": "OK",
           "code": 200,
@@ -4835,6 +4835,108 @@
           ],
           "cookie": [],
           "body": "{\n  \"source\": \"notificaciones-internacionales\",\n  \"status\": \"danger\",\n  \"data\": {\n    \"nombreConsultado\": \"JUAN PEREZ GOMEZ\",\n    \"tieneAntecedentes\": true,\n    \"descripcion\": \"Coincide con 1 notificación(es) roja(s) publicada(s)\",\n    \"tieneNotificacion\": true,\n    \"totalCoincidencias\": 1,\n    \"notificaciones\": [\n      {\n        \"id\": \"2099/12345\",\n        \"nombres\": \"JUAN\",\n        \"apellidos\": \"PEREZ GOMEZ\",\n        \"fechaNacimiento\": \"1985/03/14\",\n        \"nacionalidades\": [\n          \"CO\"\n        ],\n        \"fichaUrl\": \"https://www.interpol.int/en/How-we-work/Notices/Red-Notices/View-Red-Notices#2099-12345\"\n      }\n    ]\n  },\n  \"mode\": \"live\",\n  \"fetchedAt\": \"2026-07-24T15:04:05.000Z\",\n  \"cost\": 1\n}"
+        },
+        {
+          "name": "Sandbox · 200 · Sin notificaciones",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "https://sandbox.placapi.com/api/notificaciones-internacionales",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombres\": \"JUAN\",\n  \"apellidos\": \"SANDBOX 2001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Busca notificaciones rojas públicas de INTERPOL (Red Notices) por nombres o apellidos, sin cédula. Envía `nombres` y `apellidos` por separado, al menos uno y preferiblemente ambos. La búsqueda admite tildes y mayúsculas. Una coincidencia (`danger`) requiere revisar posibles homónimos. Cero coincidencias (`ok`) solo describe los avisos publicados y también cuesta 1 crédito en una consulta nueva. No acredita identidad ni antecedentes penales. Es independiente de SARLAFT y de listas internacionales.\n\nCosto: 1 crédito por consulta con datos. Cero coincidencias públicas es un resultado válido (HTTP 200, status ok). Cuesta 1 crédito en una consulta nueva, igual que una coincidencia. Desde caché cuesta 0. Un error 502 o 503 no da un veredicto y no se cobra.\n\n### Parámetros\n\n- `nombres` (string, opcional). Nombres de pila en alfabeto latino, de 2 a 80 caracteres. Obligatorio si omites `apellidos`.\n- `apellidos` (string, opcional). Apellidos en alfabeto latino, de 2 a 80 caracteres. Obligatorio si omites `nombres`.\n- `refresh` (boolean, opcional). Ignora la caché y vuelve a consultar la fuente oficial. Ojo: una consulta refrescada con datos siempre cobra (el hit de caché no).\n\n[INTERPOL Red Notices API · Cobertura y precio](https://placapi.com/api-interpol-colombia) · [Casos de prueba](https://placapi.com/docs/notificaciones-internacionales#datos-de-prueba)"
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"source\": \"notificaciones-internacionales\",\n  \"status\": \"ok\",\n  \"data\": {\n    \"nombreConsultado\": \"JUAN SANDBOX 2001\",\n    \"tieneAntecedentes\": false,\n    \"descripcion\": \"No aparece en las notificaciones rojas publicadas\",\n    \"tieneNotificacion\": false,\n    \"totalCoincidencias\": 0,\n    \"notificaciones\": []\n  },\n  \"mode\": \"live\",\n  \"fetchedAt\": \"2026-07-24T15:04:05.000Z\",\n  \"cost\": 1,\n  \"sandbox\": true\n}"
+        },
+        {
+          "name": "Sandbox · 502 · La fuente no respondió",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "https://sandbox.placapi.com/api/notificaciones-internacionales",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombres\": \"JUAN\",\n  \"apellidos\": \"SANDBOX 5020\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Busca notificaciones rojas públicas de INTERPOL (Red Notices) por nombres o apellidos, sin cédula. Envía `nombres` y `apellidos` por separado, al menos uno y preferiblemente ambos. La búsqueda admite tildes y mayúsculas. Una coincidencia (`danger`) requiere revisar posibles homónimos. Cero coincidencias (`ok`) solo describe los avisos publicados y también cuesta 1 crédito en una consulta nueva. No acredita identidad ni antecedentes penales. Es independiente de SARLAFT y de listas internacionales.\n\nCosto: 1 crédito por consulta con datos. Cero coincidencias públicas es un resultado válido (HTTP 200, status ok). Cuesta 1 crédito en una consulta nueva, igual que una coincidencia. Desde caché cuesta 0. Un error 502 o 503 no da un veredicto y no se cobra.\n\n### Parámetros\n\n- `nombres` (string, opcional). Nombres de pila en alfabeto latino, de 2 a 80 caracteres. Obligatorio si omites `apellidos`.\n- `apellidos` (string, opcional). Apellidos en alfabeto latino, de 2 a 80 caracteres. Obligatorio si omites `nombres`.\n- `refresh` (boolean, opcional). Ignora la caché y vuelve a consultar la fuente oficial. Ojo: una consulta refrescada con datos siempre cobra (el hit de caché no).\n\n[INTERPOL Red Notices API · Cobertura y precio](https://placapi.com/api-interpol-colombia) · [Casos de prueba](https://placapi.com/docs/notificaciones-internacionales#datos-de-prueba)"
+          },
+          "status": "Bad Gateway",
+          "code": 502,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"source\": \"notificaciones-internacionales\",\n  \"status\": \"unknown\",\n  \"data\": null,\n  \"error\": \"No fue posible consultar las notificaciones internacionales en este momento\",\n  \"errorCode\": \"source_error\",\n  \"fetchedAt\": \"2026-07-24T15:04:05.000Z\",\n  \"mode\": \"live\",\n  \"code\": \"source_error\",\n  \"sandbox\": true\n}"
+        },
+        {
+          "name": "Sandbox · 503 · Sin salida de red configurada",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "https://sandbox.placapi.com/api/notificaciones-internacionales",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombres\": \"JUAN\",\n  \"apellidos\": \"SANDBOX 5030\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Busca notificaciones rojas públicas de INTERPOL (Red Notices) por nombres o apellidos, sin cédula. Envía `nombres` y `apellidos` por separado, al menos uno y preferiblemente ambos. La búsqueda admite tildes y mayúsculas. Una coincidencia (`danger`) requiere revisar posibles homónimos. Cero coincidencias (`ok`) solo describe los avisos publicados y también cuesta 1 crédito en una consulta nueva. No acredita identidad ni antecedentes penales. Es independiente de SARLAFT y de listas internacionales.\n\nCosto: 1 crédito por consulta con datos. Cero coincidencias públicas es un resultado válido (HTTP 200, status ok). Cuesta 1 crédito en una consulta nueva, igual que una coincidencia. Desde caché cuesta 0. Un error 502 o 503 no da un veredicto y no se cobra.\n\n### Parámetros\n\n- `nombres` (string, opcional). Nombres de pila en alfabeto latino, de 2 a 80 caracteres. Obligatorio si omites `apellidos`.\n- `apellidos` (string, opcional). Apellidos en alfabeto latino, de 2 a 80 caracteres. Obligatorio si omites `nombres`.\n- `refresh` (boolean, opcional). Ignora la caché y vuelve a consultar la fuente oficial. Ojo: una consulta refrescada con datos siempre cobra (el hit de caché no).\n\n[INTERPOL Red Notices API · Cobertura y precio](https://placapi.com/api-interpol-colombia) · [Casos de prueba](https://placapi.com/docs/notificaciones-internacionales#datos-de-prueba)"
+          },
+          "status": "Service Unavailable",
+          "code": 503,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"source\": \"notificaciones-internacionales\",\n  \"status\": \"unknown\",\n  \"data\": null,\n  \"error\": \"La consulta de notificaciones internacionales no está disponible\",\n  \"errorCode\": \"fuente_no_disponible\",\n  \"fetchedAt\": \"2026-07-24T15:04:05.000Z\",\n  \"mode\": \"live\",\n  \"code\": \"fuente_no_disponible\",\n  \"sandbox\": true\n}"
         }
       ]
     },

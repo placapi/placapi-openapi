@@ -1,0 +1,322 @@
+{
+  "info": {
+    "name": "PlacApi · INTERPOL Red Notices API · Sandbox",
+    "description": "Solo datos de prueba. Define apiKey localmente. Los ejemplos simulan el costo de producción sin consumir saldo. [Referencia REST](https://placapi.com/docs/notificaciones-internacionales) · [Cobertura y precio](https://placapi.com/api-interpol-colombia)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "key",
+        "value": "x-api-key",
+        "type": "string"
+      },
+      {
+        "key": "value",
+        "value": "{{apiKey}}",
+        "type": "string"
+      },
+      {
+        "key": "in",
+        "value": "header",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "apiKey",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Con coincidencia",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "https://sandbox.placapi.com/api/notificaciones-internacionales",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombres\": \"JUAN\",\n  \"apellidos\": \"PEREZ GOMEZ\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test(\"Sandbox\", () => pm.expect(json.sandbox).to.eql(true));",
+              "pm.test(\"Resultado\", () => pm.expect(json.status).to.eql(\"danger\"));",
+              "pm.test(\"Coincidencia\", () => pm.expect(json.data.tieneNotificacion).to.eql(true));"
+            ]
+          }
+        }
+      ],
+      "response": [
+        {
+          "name": "Con coincidencia",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "https://sandbox.placapi.com/api/notificaciones-internacionales",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombres\": \"JUAN\",\n  \"apellidos\": \"PEREZ GOMEZ\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"source\": \"notificaciones-internacionales\",\n  \"status\": \"danger\",\n  \"data\": {\n    \"nombreConsultado\": \"JUAN PEREZ GOMEZ\",\n    \"tieneAntecedentes\": true,\n    \"descripcion\": \"Coincide con 1 notificación(es) roja(s) publicada(s)\",\n    \"tieneNotificacion\": true,\n    \"totalCoincidencias\": 1,\n    \"notificaciones\": [\n      {\n        \"id\": \"2099/12345\",\n        \"nombres\": \"JUAN\",\n        \"apellidos\": \"PEREZ GOMEZ\",\n        \"fechaNacimiento\": \"1985/03/14\",\n        \"nacionalidades\": [\n          \"CO\"\n        ],\n        \"fichaUrl\": \"https://www.interpol.int/en/How-we-work/Notices/Red-Notices/View-Red-Notices#2099-12345\"\n      }\n    ]\n  },\n  \"mode\": \"live\",\n  \"fetchedAt\": \"2026-07-24T15:04:05.000Z\",\n  \"cost\": 1,\n  \"sandbox\": true\n}"
+        }
+      ]
+    },
+    {
+      "name": "Sin coincidencias",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "https://sandbox.placapi.com/api/notificaciones-internacionales",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombres\": \"JUAN\",\n  \"apellidos\": \"SANDBOX 2001\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test(\"Sandbox\", () => pm.expect(json.sandbox).to.eql(true));",
+              "pm.test(\"Resultado\", () => pm.expect(json.status).to.eql(\"ok\"));",
+              "pm.test(\"Coincidencia\", () => pm.expect(json.data.tieneNotificacion).to.eql(false));"
+            ]
+          }
+        }
+      ],
+      "response": [
+        {
+          "name": "Sin coincidencias",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "https://sandbox.placapi.com/api/notificaciones-internacionales",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombres\": \"JUAN\",\n  \"apellidos\": \"SANDBOX 2001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"source\": \"notificaciones-internacionales\",\n  \"status\": \"ok\",\n  \"data\": {\n    \"nombreConsultado\": \"JUAN SANDBOX 2001\",\n    \"tieneAntecedentes\": false,\n    \"descripcion\": \"No aparece en las notificaciones rojas publicadas\",\n    \"tieneNotificacion\": false,\n    \"totalCoincidencias\": 0,\n    \"notificaciones\": []\n  },\n  \"mode\": \"live\",\n  \"fetchedAt\": \"2026-07-24T15:04:05.000Z\",\n  \"cost\": 1,\n  \"sandbox\": true\n}"
+        }
+      ]
+    },
+    {
+      "name": "Fallo de la fuente",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "https://sandbox.placapi.com/api/notificaciones-internacionales",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombres\": \"JUAN\",\n  \"apellidos\": \"SANDBOX 5020\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 502\", () => pm.response.to.have.status(502));",
+              "const json = pm.response.json();",
+              "pm.test(\"Sandbox\", () => pm.expect(json.sandbox).to.eql(true));",
+              "pm.test(\"Resultado\", () => pm.expect(json.code).to.eql(\"source_error\"));"
+            ]
+          }
+        }
+      ],
+      "response": [
+        {
+          "name": "Fallo de la fuente",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "https://sandbox.placapi.com/api/notificaciones-internacionales",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombres\": \"JUAN\",\n  \"apellidos\": \"SANDBOX 5020\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Bad Gateway",
+          "code": 502,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"source\": \"notificaciones-internacionales\",\n  \"status\": \"unknown\",\n  \"data\": null,\n  \"error\": \"No fue posible consultar las notificaciones internacionales en este momento\",\n  \"errorCode\": \"source_error\",\n  \"fetchedAt\": \"2026-07-24T15:04:05.000Z\",\n  \"mode\": \"live\",\n  \"code\": \"source_error\",\n  \"sandbox\": true\n}"
+        }
+      ]
+    },
+    {
+      "name": "Consulta no disponible",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "https://sandbox.placapi.com/api/notificaciones-internacionales",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombres\": \"JUAN\",\n  \"apellidos\": \"SANDBOX 5030\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 503\", () => pm.response.to.have.status(503));",
+              "const json = pm.response.json();",
+              "pm.test(\"Sandbox\", () => pm.expect(json.sandbox).to.eql(true));",
+              "pm.test(\"Resultado\", () => pm.expect(json.code).to.eql(\"fuente_no_disponible\"));"
+            ]
+          }
+        }
+      ],
+      "response": [
+        {
+          "name": "Consulta no disponible",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "https://sandbox.placapi.com/api/notificaciones-internacionales",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombres\": \"JUAN\",\n  \"apellidos\": \"SANDBOX 5030\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Service Unavailable",
+          "code": 503,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"source\": \"notificaciones-internacionales\",\n  \"status\": \"unknown\",\n  \"data\": null,\n  \"error\": \"La consulta de notificaciones internacionales no está disponible\",\n  \"errorCode\": \"fuente_no_disponible\",\n  \"fetchedAt\": \"2026-07-24T15:04:05.000Z\",\n  \"mode\": \"live\",\n  \"code\": \"fuente_no_disponible\",\n  \"sandbox\": true\n}"
+        }
+      ]
+    }
+  ]
+}

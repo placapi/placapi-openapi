@@ -16,6 +16,19 @@ Para **verificar empresas por NIT**, usa tres consultas independientes.
 | [Estados financieros](https://placapi.com/docs/estados-financieros) | `POST /api/estados-financieros` | `nit` |
 | [Contratos del SECOP II](https://placapi.com/docs/contratacion-estatal) | `POST /api/secop` | `documento` |
 
+## INTERPOL Red Notices API
+
+[English guide and sandbox cases](interpol-red-notices.md) · [Colección de pruebas de INTERPOL](interpol-sandbox.postman_collection.json)
+
+La [consulta de notificaciones rojas públicas](https://placapi.com/api-interpol-colombia)
+usa `POST /api/notificaciones-internacionales`. La regla `anyOf` permite enviar `nombres`,
+`apellidos` o ambos. En Postman selecciona el servidor de pruebas
+`https://sandbox.placapi.com/api` como base y utiliza el ejemplo de la colección.
+La [referencia REST](https://placapi.com/docs/notificaciones-internacionales) explica
+por qué un HTTP 200 con cero coincidencias es distinto de un error de la fuente.
+
+## Datos para integrar PlacApi
+
 | Integración | Detalle |
 |---|---|
 | Endpoints | [Catálogo vigente](https://placapi.com/docs) |
@@ -90,3 +103,9 @@ público): úsalos, genera clientes, publícalos. El servicio que describen tien
 
 Este repositorio contiene **únicamente la especificación pública** de la API. El código del
 servicio no es abierto.
+
+### Verificar los ejemplos de INTERPOL
+
+La colección específica de INTERPOL usa exclusivamente `sandbox.placapi.com` y contiene cuatro pruebas con datos ficticios. Define `apiKey` localmente al importarla. El campo `cost` puede mostrar el costo simulado de producción y el saldo no cambia.
+
+Después de sincronizar `postman.json`, ejecuta `node generar-interpol.mjs` para regenerar los casos o `node generar-interpol.mjs --check` para comprobar que están al día.
